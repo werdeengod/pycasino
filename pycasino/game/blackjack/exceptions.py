@@ -1,4 +1,4 @@
-class SplitHandIsImpossibleError(Exception):
+class SplitHandError(Exception):
     pass
 
 

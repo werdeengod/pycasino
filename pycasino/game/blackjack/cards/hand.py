@@ -1,5 +1,5 @@
 from .card import Card
-from pycasino.game.blackjack.exceptions import SplitHandIsImpossibleError
+from pycasino.game.blackjack.exceptions import SplitHandError
 
 
 class Hand:
@@ -33,7 +33,7 @@ class Hand:
                 Hand([card_two])
             ]
 
-        raise SplitHandIsImpossibleError
+        raise SplitHandError("Split hand is impossible")
 
     def __str__(self) -> str:
         if self.hole_card is True:
