@@ -1,0 +1,46 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="PyChainedComparisonsInspection" enabled="true" level="WEAK WARNING" enabled_by_default="true">
+      <option name="ignoreConstantInTheMiddle" value="true" />
+    </inspection_tool>
+    <inspection_tool class="PyPackageRequirementsInspection" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <value>
+          <list size="1">
+            <item index="0" class="java.lang.String" itemvalue="tortoise" />
+          </list>
+        </value>
+      </option>
+    </inspection_tool>
+    <inspection_tool class="PyPep8NamingInspection" enabled="true" level="WEAK WARNING" enabled_by_default="true">
+      <option name="ignoredErrors">
+        <list>
+          <option value="N806" />
+          <option value="N803" />
+        </list>
+      </option>
+    </inspection_tool>
+    <inspection_tool class="PyTypeCheckerInspection" enabled="false" level="WARNING" enabled_by_default="false" />
+    <inspection_tool class="PyUnresolvedReferencesInspection" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredIdentifiers">
+        <list>
+          <option value="tortoise.queryset.QuerySetSingle.*" />
+          <option value="tortoise.models.Model.id" />
+          <option value="tortoise.models.Model.guild" />
+          <option value="tortoise.models.Model.*" />
+          <option value="bot.database.dbmodels.abstract_base_model.AbstractBaseModel.permissions" />
+          <option value="bot.chatbot.ui.modal.admin_modal.EditFieldModelModal.item" />
+          <option value="tortoise.fields.relational.RelationalField.name" />
+          <option value="bot.database.dbmodels.abstract_base_model.AbstractBaseModel.id" />
+          <option value="bot.database.dbmodels.abstract_base_model.AbstractBaseModel.guild" />
+          <option value="bot.database.dbmodels.abstract_base_model.AbstractBaseModel.amount" />
+          <option value="bot.database.dbmodels.abstract_base_model.AbstractBaseModel.resource" />
+          <option value="bot.database.dbmodels.abstract_base_model.AbstractBaseModel.item" />
+          <option value="str.name" />
+          <option value="bot.database.dbmodels.abstract_base_model.AbstractBaseModel.*" />
+        </list>
+      </option>
+    </inspection_tool>
+  </profile>
+</component>

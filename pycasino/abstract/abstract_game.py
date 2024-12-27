@@ -1,0 +1,23 @@
+from typing import TYPE_CHECKING
+from abc import ABC, abstractmethod
+
+if TYPE_CHECKING:
+    from pycasino.hash import HashGame
+
+
+class AbstractGame(ABC):
+    def __init__(self):
+        self.bet = 0
+
+    @abstractmethod
+    def __iter__(self) -> list:
+        pass
+
+    @classmethod
+    @abstractmethod
+    def create_game(cls) -> 'HashGame':
+        pass
+
+    @abstractmethod
+    def start_game(self, bet: int) -> str:
+        pass
