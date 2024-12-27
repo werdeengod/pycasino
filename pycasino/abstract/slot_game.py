@@ -4,13 +4,14 @@ from .abstract_game import AbstractGame
 
 
 class SlotGame(AbstractGame, ABC):
-    def __init__(self, fruits_field: list):
+    def __init__(self, fields: list):
         super().__init__()
 
-        self.fruits_field = fruits_field
+        self.fields = fields
 
     def __iter__(self) -> list:
-        return iter(self.fruits_field)
+        fields = [str(symbol) for field in self.fields for symbol in field]
+        return iter(fields)
 
     @abstractmethod
     def spin(self):

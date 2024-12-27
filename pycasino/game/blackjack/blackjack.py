@@ -19,7 +19,6 @@ class Blackjack(CardGame):
     ):
         super().__init__(deck=deck)
 
-        self.deck = deck
         self.player_hand = player_hand
         self.dealer_hand = dealer_hand
 
