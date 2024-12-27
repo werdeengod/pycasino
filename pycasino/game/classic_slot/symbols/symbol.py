@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 
 @dataclass
-class Fruit:
+class Symbol:
     emoji: str
     chance: int
 
