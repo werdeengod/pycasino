@@ -7,7 +7,7 @@ from pycasino.game.classic_slot.symbols import Matrix, TypeMatrix
 from pycasino.game.result_game import ResultGame, TypeResult
 
 if TYPE_CHECKING:
-    from pycasino.game.classic_slot.symbols.symbol import Symbol
+    from pycasino.game.classic_slot.symbols import Symbol, Reel
 
 
 class ClassicSlot(SlotGame):
@@ -18,9 +18,9 @@ class ClassicSlot(SlotGame):
         self.bool_bonus = False
 
     @classmethod
-    def create_game(cls, rows: int, columns: int) -> 'HashGame':
+    def create_game(cls, rows: int, columns: int, reel: 'Reel' = None) -> 'HashGame':
         type_matrix = TypeMatrix(rows=rows, columns=columns)
-        matrix = Matrix.create_matrix(type_matrix=type_matrix)
+        matrix = Matrix.create_matrix(type_matrix=type_matrix, reel=reel)
         classic_slot = cls(matrix)
 
         hash_game = HashGame.create_hash(classic_slot)
@@ -39,7 +39,8 @@ class ClassicSlot(SlotGame):
 
         winning_bet = 0
         for symbol in winning_symbols:
-            winning_bet += self.bet * symbol.multiplier_bet
+            if symbol.multiplier_bet:
+                winning_bet += self.bet * symbol.multiplier_bet
 
         return ResultGame(
             type_result=TypeResult.WIN,
@@ -52,7 +53,7 @@ class ClassicSlot(SlotGame):
         columns = self.matrix.type_matrix.columns
         for column in range(columns):
             for symbol in self.fields[column]:
-                if symbol.uid == 1:
+                if symbol.bonus is True:
                     counter += 1
 
         if counter == columns:

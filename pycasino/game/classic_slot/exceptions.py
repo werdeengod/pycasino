@@ -1,0 +1,2 @@
+class ReelError(Exception):
+    pass

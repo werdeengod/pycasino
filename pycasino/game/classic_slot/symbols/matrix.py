@@ -18,8 +18,8 @@ class Matrix:
         self.type_matrix = type_matrix
 
     @classmethod
-    def create_matrix(cls, type_matrix: TypeMatrix) -> 'Matrix':
-        reel = Reel()
+    def create_matrix(cls, type_matrix: TypeMatrix, reel: Reel | None = None) -> 'Matrix':
+        reel = Reel() if not reel else reel
 
         fields = []
         for y in range(type_matrix.columns):
@@ -27,8 +27,8 @@ class Matrix:
 
             for x in range(type_matrix.rows):
                 symbol = reel.spin()
-                if symbol.uid == 1 and symbol in field:
-                    while symbol.uid == 1:
+                if symbol.bonus is True and symbol in field:
+                    while symbol.bonus is True:
                         symbol = reel.spin()
 
                 field.append(symbol)
@@ -39,6 +39,7 @@ class Matrix:
 
     def get_pay_lines(self) -> tuple[list]:
         # pay lines format (y, x)
+        pay_lines = ([])
 
         if str(self.type_matrix) == "5:3":
             pay_lines = (
@@ -59,8 +60,5 @@ class Matrix:
                 [(0, 2), (1, 1), (2, 2), (1, 3)],
                 [(0, 1), (1, 2), (2, 3), (0, 3), (2, 1)]
             )
-
-        else:
-            pay_lines = ([])
 
         return pay_lines
