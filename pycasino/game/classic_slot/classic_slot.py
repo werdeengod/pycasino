@@ -28,6 +28,10 @@ class ClassicSlot(SlotGame):
     def start_game(self, bet: int) -> 'ResultGame':
         self.bet = bet
 
+        bool_bonus = self._check_bonus_symbol()
+        if bool_bonus:
+            pass
+
         winning_symbols = self._calculate_pay_lines()
         if not winning_symbols:
             return ResultGame(
@@ -43,6 +47,20 @@ class ClassicSlot(SlotGame):
             type_result=TypeResult.WIN,
             change_balance=winning_bet
         )
+
+    def _check_bonus_symbol(self) -> bool:
+        counter = 0
+
+        columns = self.matrix.type_matrix.columns
+        for column in range(columns):
+            for symbol in self.fields[column]:
+                if symbol.uid == 1:
+                    counter += 1
+
+        if counter == columns:
+            return True
+
+        return False
 
     def _calculate_pay_lines(self) -> list['Symbol']:
         pay_lines = self.matrix.get_pay_lines()
