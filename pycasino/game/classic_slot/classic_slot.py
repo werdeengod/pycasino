@@ -35,12 +35,13 @@ class ClassicSlot(SlotGame):
                 change_balance=-self.bet
             )
 
+        winning_bet = 0
         for symbol in winning_symbols:
-            self.bet *= symbol.multiplier_bet
+            winning_bet += self.bet * symbol.multiplier_bet
 
         return ResultGame(
             type_result=TypeResult.WIN,
-            change_balance=self.bet
+            change_balance=winning_bet
         )
 
     def _calculate_pay_lines(self) -> list['Symbol']:

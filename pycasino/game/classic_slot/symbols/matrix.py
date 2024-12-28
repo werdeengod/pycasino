@@ -26,7 +26,12 @@ class Matrix:
             field = []
 
             for x in range(type_matrix.rows):
-                field.append(reel.spin())
+                symbol = reel.spin()
+                if symbol.uid == 1 and symbol in field:
+                    while symbol.uid == 1:
+                        symbol = reel.spin()
+
+                field.append(symbol)
 
             fields.append(field)
 
