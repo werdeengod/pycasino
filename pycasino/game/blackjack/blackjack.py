@@ -8,7 +8,7 @@ from .exceptions import GameError
 
 
 class Blackjack(CardGame):
-    DECKS_COUNT = 5
+    _DECKS_COUNT = 5
 
     def __init__(
             self,
@@ -33,7 +33,7 @@ class Blackjack(CardGame):
 
     @classmethod
     def create_game(cls) -> 'HashGame':
-        deck = Deck(decks_count=cls.DECKS_COUNT)
+        deck = Deck(decks_count=cls._DECKS_COUNT)
         blackjack = cls(deck=deck)
 
         hash_game = HashGame.create_hash(blackjack)
