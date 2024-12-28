@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from abc import ABC, abstractmethod
 
 if TYPE_CHECKING:
@@ -15,7 +15,7 @@ class AbstractGame(ABC):
 
     @classmethod
     @abstractmethod
-    def create_game(cls) -> 'HashGame':
+    def create_game(cls, **kwargs: Any) -> 'HashGame':
         pass
 
     @abstractmethod

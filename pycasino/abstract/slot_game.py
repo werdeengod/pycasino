@@ -1,4 +1,4 @@
-from abc import ABC, abstractmethod
+from abc import ABC
 
 from .abstract_game import AbstractGame
 
@@ -12,7 +12,3 @@ class SlotGame(AbstractGame, ABC):
     def __iter__(self) -> list:
         fields = [str(symbol) for field in self.fields for symbol in field]
         return iter(fields)
-
-    @abstractmethod
-    def spin(self):
-        pass

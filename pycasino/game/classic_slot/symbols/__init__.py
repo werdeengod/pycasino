@@ -1,2 +1,3 @@
-from .fields import Fields
-from .symbol import Symbol
+from .reel import Reel
+from .matrix import Matrix, TypeMatrix
+
