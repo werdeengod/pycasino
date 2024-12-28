@@ -15,6 +15,7 @@ class ClassicSlot(SlotGame):
         super().__init__(matrix.fields)
 
         self.matrix = matrix
+        self.bool_bonus = False
 
     @classmethod
     def create_game(cls, rows: int, columns: int) -> 'HashGame':
@@ -27,16 +28,13 @@ class ClassicSlot(SlotGame):
 
     def start_game(self, bet: int) -> 'ResultGame':
         self.bet = bet
-
-        bool_bonus = self._check_bonus_symbol()
-        if bool_bonus:
-            pass
+        self.bool_bonus = self._check_bonus_symbol()
 
         winning_symbols = self._calculate_pay_lines()
         if not winning_symbols:
             return ResultGame(
                 type_result=TypeResult.LOSE,
-                change_balance=-self.bet
+                winning_bet=-self.bet
             )
 
         winning_bet = 0
@@ -45,7 +43,7 @@ class ClassicSlot(SlotGame):
 
         return ResultGame(
             type_result=TypeResult.WIN,
-            change_balance=winning_bet
+            winning_bet=winning_bet
         )
 
     def _check_bonus_symbol(self) -> bool:

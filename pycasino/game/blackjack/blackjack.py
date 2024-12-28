@@ -65,17 +65,17 @@ class Blackjack(CardGame):
             if (d_count > 21 and p_count <= 21) or (d_count < p_count <= 21):
                 return ResultGame(
                     type_result=TypeResult.WIN,
-                    change_balance=self.bet
+                    winning_bet=self.bet
                 )
             elif (p_count < d_count <= 21) or (p_count > 21 and d_count <= 21):
                 return ResultGame(
                     type_result=TypeResult.LOSE,
-                    change_balance=-self.bet
+                    winning_bet=-self.bet
                 )
             else:
                 return ResultGame(
                     type_result=TypeResult.DRAW,
-                    change_balance=0
+                    winning_bet=0
                 )
 
         if isinstance(self.player_hand, list):

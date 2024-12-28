@@ -11,4 +11,4 @@ class TypeResult(IntEnum):
 @dataclass
 class ResultGame:
     type_result: TypeResult
-    change_balance: int
+    winning_bet: int
