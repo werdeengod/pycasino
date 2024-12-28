@@ -1,7 +1,6 @@
 import random
 
 from pycasino.game.classic_slot.exceptions import ReelError
-
 from .symbol import Symbol
 
 

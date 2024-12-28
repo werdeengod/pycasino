@@ -42,9 +42,15 @@ class Blackjack(CardGame):
     def start_game(self, bet: int) -> ResultGame | None:
         self.bet = bet
 
-        self.player_hand = Hand(hand=self.deck.deal_hand())
+        player_cards = list(filter(lambda x: x, self.deck.deal_hand()))
+        dealer_cards = list(filter(lambda x: x, self.deck.deal_hand()))
+
+        if len(player_cards) <= 1 or len(dealer_cards) <= 1:
+            return
+
+        self.player_hand = Hand(hand=player_cards)
         self.dealer_hand = Hand(
-            hand=self.deck.deal_hand(),
+            hand=dealer_cards,
             hole_card=True
         )
 
@@ -53,12 +59,12 @@ class Blackjack(CardGame):
 
         if p_count == 21 and d_count != 21:
             self.bet *= 1.5
-            return self._stop_game()
+            return self._get_result_game()
 
         elif d_count == 21 and p_count == 21:
-            return self._stop_game()
+            return self._get_result_game()
 
-    def _stop_game(self) -> list['ResultGame']:
+    def _get_result_game(self) -> list['ResultGame']:
         d_count = int(self.dealer_hand)
 
         def evaluate_result(p_count: int):
@@ -97,7 +103,7 @@ class Blackjack(CardGame):
                 deal_card = self.deck.deal()
                 self.dealer_hand.add_card(deal_card)
 
-        return self._stop_game()
+        return self._get_result_game()
 
     def double(self) -> list['ResultGame'] | None:
         self._check_fullness_hands()

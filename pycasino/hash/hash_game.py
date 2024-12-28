@@ -20,7 +20,7 @@ class HashGame:
         _hash = hashlib.md5(byte_string)
 
         get_hash = _hash.hexdigest()
-        cls.HASHES[get_hash] = [game, byte_string.decode('UTF-8')]
+        cls.HASHES[get_hash] = [game, byte_string.decode('UTF-8'), True]
 
         return cls(get_hash)
 
@@ -32,5 +32,6 @@ class HashGame:
     def game_byte_string(self) -> str:
         return self.HASHES.get(self.game_hash)[1]
 
-    def end_game(self) -> None:
-        self.HASHES[self.game_hash] = []
+    @property
+    def game_status(self) -> bool:
+        return self.HASHES.get(self.game_hash)[2]
