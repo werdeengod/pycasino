@@ -61,4 +61,9 @@ class Matrix:
                 [(0, 1), (1, 2), (2, 3), (0, 3), (2, 1)]
             )
 
+        elif str(self.type_matrix) == "3:3":
+            pay_lines = (
+                [(1, 0), (1, 1), (1, 2)]
+            )
+
         return pay_lines
