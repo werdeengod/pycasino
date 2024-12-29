@@ -20,7 +20,7 @@ class Nvuti(AbstractGame):
         self.percent_win = percent_win
         self.type_number = type_number
         self.random_number = random_number
-        self.game_hash = None
+        self._game_hash = None
 
     def __iter__(self) -> list:
         number = [str(self.random_number)]
@@ -40,12 +40,12 @@ class Nvuti(AbstractGame):
         )
 
         hash_game = HashGame.create_hash(nvuti_game)
-        nvuti_game.game_hash = hash_game.game_hash
+        nvuti_game._game_hash = hash_game.game_hash
 
         return hash_game
 
     def start_game(self, bet: int) -> 'ResultGame':
-        HashGame.find_hash(self.game_hash).end_game()
+        HashGame.find_hash(self._game_hash).end_game()
 
         self.bet = bet
         multiplier_bet = round(100 / self.percent_win, 2)

@@ -16,7 +16,7 @@ class ClassicSlot(SlotGame):
 
         self.matrix = matrix
         self.bool_bonus = False
-        self.game_hash = None
+        self._game_hash = None
 
     @classmethod
     def create_game(cls, rows: int, columns: int, reel: 'Reel' = None) -> 'HashGame':
@@ -25,12 +25,12 @@ class ClassicSlot(SlotGame):
         classic_slot = cls(matrix=matrix)
 
         hash_game = HashGame.create_hash(classic_slot)
-        classic_slot.game_hash = hash_game.game_hash
+        classic_slot._game_hash = hash_game.game_hash
 
         return hash_game
 
     def start_game(self, bet: int) -> 'ResultGame':
-        HashGame.find_hash(self.game_hash).end_game()
+        HashGame.find_hash(self._game_hash).end_game()
 
         self.bet = bet
         self.bool_bonus = self._check_bonus_symbol()

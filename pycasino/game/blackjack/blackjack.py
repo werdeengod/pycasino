@@ -22,7 +22,7 @@ class Blackjack(CardGame):
         self.deck = deck
         self.player_hand = player_hand
         self.dealer_hand = dealer_hand
-        self.game_hash = None
+        self._game_hash = None
 
         self._actual_hand_index = 0
 
@@ -40,7 +40,7 @@ class Blackjack(CardGame):
         blackjack = cls(deck=deck)
 
         hash_game = HashGame.create_hash(blackjack)
-        blackjack.game_hash = hash_game.game_hash
+        blackjack._game_hash = hash_game.game_hash
 
         return hash_game
 
@@ -51,7 +51,7 @@ class Blackjack(CardGame):
         dealer_cards = list(filter(lambda x: x, self.deck.deal_hand()))
 
         if len(player_cards) <= 1 or len(dealer_cards) <= 1:
-            HashGame.find_hash(self.game_hash).end_game()
+            HashGame.find_hash(self._game_hash).end_game()
             return False
 
         self.player_hand = Hand(hand=player_cards)
