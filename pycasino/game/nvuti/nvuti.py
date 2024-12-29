@@ -20,8 +20,7 @@ class Nvuti(AbstractGame):
         self.percent_win = percent_win
         self.type_number = type_number
         self.random_number = random_number
-
-        self.game_hash = 0
+        self.game_hash = None
 
     def __iter__(self) -> list:
         number = [str(self.random_number)]
