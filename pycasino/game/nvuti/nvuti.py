@@ -3,16 +3,16 @@ from random import randint
 from pycasino.hash import HashGame
 from pycasino.abstract import AbstractGame
 
-from pycasino.game.result_game import ResultGame, TypeResult
+from pycasino.game.result_game import ResultGame, TypeResultEnum
 from pycasino.game.nvuti.exceptions import NvutiPercentError
-from .type_number import TypeNumber
+from .type_number import TypeNumberEnum
 
 
 class Nvuti(AbstractGame):
     def __init__(
             self,
             percent_win: int,
-            type_number: TypeNumber,
+            type_number: TypeNumberEnum,
             random_number: int
     ):
         super().__init__()
@@ -28,7 +28,7 @@ class Nvuti(AbstractGame):
         return iter(number)
 
     @classmethod
-    def create_game(cls, percent_win: int, type_number: TypeNumber) -> 'HashGame':
+    def create_game(cls, percent_win: int, type_number: TypeNumberEnum) -> 'HashGame':
         if 1 < percent_win <= 95:
             raise NvutiPercentError("1 < Percent win <= 95")
 
@@ -54,17 +54,17 @@ class Nvuti(AbstractGame):
         if self.type_number.value == 1:
             coordinates = (0, self.percent_win * 10_000)
         else:
-            coordinates = ((990_000 - self.percent_win * 10_000), 999_999)
+            coordinates = ((999_999 - self.percent_win * 10_000), 999_999)
 
         low, high = coordinates
         if low <= self.random_number <= high:
             return ResultGame(
-                type_result=TypeResult.WIN,
+                type_result=TypeResultEnum.WIN,
                 winning_bet=round(self.bet * multiplier_bet, 2)
             )
 
         return ResultGame(
-            type_result=TypeResult.LOSE,
+            type_result=TypeResultEnum.LOSE,
             winning_bet=-self.bet
         )
 

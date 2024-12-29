@@ -1,6 +1,6 @@
 from enum import IntEnum
 
 
-class TypeNumber(IntEnum):
+class TypeNumberEnum(IntEnum):
     LOW = 1
     HIGH = 2

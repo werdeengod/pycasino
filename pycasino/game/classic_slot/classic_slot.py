@@ -4,7 +4,7 @@ from pycasino.abstract import SlotGame
 from pycasino.hash import HashGame
 
 from pycasino.game.classic_slot.symbols import Matrix, TypeMatrix
-from pycasino.game.result_game import ResultGame, TypeResult
+from pycasino.game.result_game import ResultGame, TypeResultEnum
 
 if TYPE_CHECKING:
     from pycasino.game.classic_slot.symbols import Symbol, Reel
@@ -39,7 +39,7 @@ class ClassicSlot(SlotGame):
         winning_symbols = self._calculate_pay_lines()
         if not winning_symbols:
             return ResultGame(
-                type_result=TypeResult.LOSE,
+                type_result=TypeResultEnum.LOSE,
                 winning_bet=-self.bet
             )
 
@@ -49,7 +49,7 @@ class ClassicSlot(SlotGame):
                 winning_bet += self.bet * symbol.multiplier_bet
 
         return ResultGame(
-            type_result=TypeResult.WIN,
+            type_result=TypeResultEnum.WIN,
             winning_bet=winning_bet
         )
 

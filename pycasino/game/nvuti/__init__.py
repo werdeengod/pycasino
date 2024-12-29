@@ -1,2 +1,2 @@
 from .nvuti import Nvuti
-from .type_number import TypeNumber
+from .type_number import TypeNumberEnum

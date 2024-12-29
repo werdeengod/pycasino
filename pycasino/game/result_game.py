@@ -2,7 +2,7 @@ from enum import IntEnum
 from dataclasses import dataclass
 
 
-class TypeResult(IntEnum):
+class TypeResultEnum(IntEnum):
     WIN = 1
     LOSE = 2
     DRAW = 3
@@ -10,5 +10,5 @@ class TypeResult(IntEnum):
 
 @dataclass
 class ResultGame:
-    type_result: TypeResult
+    type_result: TypeResultEnum
     winning_bet: int

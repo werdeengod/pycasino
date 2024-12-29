@@ -2,7 +2,7 @@ from pycasino.abstract import CardGame
 from pycasino.hash import HashGame
 
 from pycasino.game.blackjack.cards import Deck, Hand
-from pycasino.game.result_game import ResultGame, TypeResult
+from pycasino.game.result_game import ResultGame, TypeResultEnum
 
 from .exceptions import GameError
 
@@ -74,17 +74,17 @@ class Blackjack(CardGame):
         def evaluate_result(p_count: int):
             if (d_count > 21 and p_count <= 21) or (d_count < p_count <= 21):
                 return ResultGame(
-                    type_result=TypeResult.WIN,
+                    type_result=TypeResultEnum.WIN,
                     winning_bet=self.bet
                 )
             elif (p_count < d_count <= 21) or (p_count > 21 and d_count <= 21):
                 return ResultGame(
-                    type_result=TypeResult.LOSE,
+                    type_result=TypeResultEnum.LOSE,
                     winning_bet=-self.bet
                 )
             else:
                 return ResultGame(
-                    type_result=TypeResult.DRAW,
+                    type_result=TypeResultEnum.DRAW,
                     winning_bet=0
                 )
 
