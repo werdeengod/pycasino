@@ -46,7 +46,7 @@ class Nvuti(AbstractGame):
         return hash_game
 
     def start_game(self, bet: int) -> 'ResultGame':
-        HashGame(self.game_hash).game_status = False
+        HashGame(self.game_hash).end_game()
 
         self.bet = bet
         multiplier_bet = round(100 / self.percent_win, 2)

@@ -3,6 +3,7 @@ from abc import ABC, abstractmethod
 
 if TYPE_CHECKING:
     from pycasino.hash import HashGame
+    from pycasino.game.result_game import ResultGame
 
 
 class AbstractGame(ABC):
@@ -19,5 +20,5 @@ class AbstractGame(ABC):
         pass
 
     @abstractmethod
-    def start_game(self, bet: int) -> str:
+    def start_game(self, bet: int) -> 'ResultGame':
         pass

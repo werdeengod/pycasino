@@ -36,6 +36,5 @@ class HashGame:
     def game_status(self) -> bool:
         return self.HASHES.get(self.game_hash)[2]
 
-    @game_status.setter
-    def game_status(self, new_bool: bool):
-        self.HASHES.get(self.game_hash)[2] = new_bool
+    def end_game(self):
+        self.HASHES.get(self.game_hash)[2] = False
