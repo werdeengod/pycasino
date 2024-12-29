@@ -34,8 +34,9 @@ class Blackjack(CardGame):
         return self.player_hand[self._actual_hand_index] if isinstance(self.player_hand, list) else self.player_hand
 
     @classmethod
-    def create_game(cls) -> 'HashGame':
-        deck = Deck(decks_count=cls._DECKS_COUNT)
+    def create_game(cls, decks_count: int | None = None) -> 'HashGame':
+        decks_count = cls._DECKS_COUNT if not decks_count else decks_count
+        deck = Deck(decks_count=decks_count)
         blackjack = cls(deck=deck)
 
         hash_game = HashGame.create_hash(blackjack)

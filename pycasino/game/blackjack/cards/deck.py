@@ -6,7 +6,7 @@ class Deck:
     _SUITS = ('♥', '♦', '♣', '♠')
 
     def __init__(self, *, decks_count: int = 1):
-        self._red_card_position = decks_count * 5
+        self._red_card_position = decks_count * 10
         self.cards = self.reshuffle_deck(decks_count)
 
     def reshuffle_deck(self, decks_count: int) -> list:
