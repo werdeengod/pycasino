@@ -17,8 +17,9 @@ class Blackjack(CardGame):
             player_hand: Hand | list[Hand] | None = None,
             dealer_hand: Hand | None = None
     ):
-        super().__init__(deck=deck)
+        super().__init__(cards=deck.cards)
 
+        self.deck = deck
         self.player_hand = player_hand
         self.dealer_hand = dealer_hand
 
