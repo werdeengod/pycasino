@@ -51,7 +51,7 @@ class Blackjack(CardGame):
         dealer_cards = list(filter(lambda x: x, self.deck.deal_hand()))
 
         if len(player_cards) <= 1 or len(dealer_cards) <= 1:
-            HashGame(self.game_hash).end_game()
+            HashGame.find_hash(self.game_hash).end_game()
             return False
 
         self.player_hand = Hand(hand=player_cards)

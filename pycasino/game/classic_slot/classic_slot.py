@@ -30,7 +30,7 @@ class ClassicSlot(SlotGame):
         return hash_game
 
     def start_game(self, bet: int) -> 'ResultGame':
-        HashGame(self.game_hash).end_game()
+        HashGame.find_hash(self.game_hash).end_game()
 
         self.bet = bet
         self.bool_bonus = self._check_bonus_symbol()

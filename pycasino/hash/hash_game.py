@@ -38,17 +38,17 @@ class HashGame:
 
         return cls(get_hash)
 
-    @property
-    def game(self) -> 'AbstractGame':
-        return self._HASHES.get(self.game_hash).game
+    @classmethod
+    def find_hash(cls, game_hash: str) -> 'HashGame':
+        hash_game = cls._HASHES.get(game_hash)
+        if not hash_game:
+            return
+
+        return cls(game_hash)
 
     @property
-    def game_byte_string(self) -> str:
-        return self._HASHES.get(self.game_hash).byte_string
-
-    @property
-    def game_status(self) -> bool:
-        return self._HASHES.get(self.game_hash).game_status
+    def storage(self) -> 'Storage':
+        return self._HASHES.get(self.game_hash)
 
     def end_game(self):
         self._HASHES.get(self.game_hash).game_status = False
