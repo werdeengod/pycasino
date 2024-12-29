@@ -22,6 +22,7 @@ class Blackjack(CardGame):
         self.player_hand = player_hand
         self.dealer_hand = dealer_hand
 
+        self.game_hash = 0
         self._actual_hand_index = 0
 
     def _check_fullness_hands(self) -> bool:
@@ -37,16 +38,19 @@ class Blackjack(CardGame):
         blackjack = cls(deck=deck)
 
         hash_game = HashGame.create_hash(blackjack)
+        blackjack.game_hash = hash_game.game_hash
+
         return hash_game
 
-    def start_game(self, bet: int) -> ResultGame | None:
+    def start_game(self, bet: int) -> ResultGame | bool | None:
         self.bet = bet
 
         player_cards = list(filter(lambda x: x, self.deck.deal_hand()))
         dealer_cards = list(filter(lambda x: x, self.deck.deal_hand()))
 
         if len(player_cards) <= 1 or len(dealer_cards) <= 1:
-            return
+            HashGame(self.game_hash).game_status = False
+            return False
 
         self.player_hand = Hand(hand=player_cards)
         self.dealer_hand = Hand(

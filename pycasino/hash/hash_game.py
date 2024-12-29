@@ -16,7 +16,7 @@ class HashGame:
     @classmethod
     def create_hash(cls, game: 'AbstractGame') -> 'HashGame':
         salt = uuid.uuid4().hex.encode('UTF-8')
-        byte_string = ','.join(list(game)).encode('UTF-8') + salt
+        byte_string = ','.join(list(game)).encode('UTF-8') + '_'.encode('UTF-8') + salt
         _hash = hashlib.md5(byte_string)
 
         get_hash = _hash.hexdigest()
@@ -35,3 +35,7 @@ class HashGame:
     @property
     def game_status(self) -> bool:
         return self.HASHES.get(self.game_hash)[2]
+
+    @game_status.setter
+    def game_status(self, new_bool: bool):
+        self.HASHES.get(self.game_hash)[2] = new_bool

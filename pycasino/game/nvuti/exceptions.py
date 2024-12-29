@@ -1,0 +1,2 @@
+class NvutiPercentError(Exception):
+    pass
