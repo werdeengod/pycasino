@@ -28,7 +28,7 @@ class Nvuti(AbstractGame):
 
     @classmethod
     def create_game(cls, percent_win: int, type_number: TypeNumberEnum) -> 'HashGame':
-        if 1 < percent_win <= 95:
+        if percent_win < 1 or percent_win > 95:
             raise NvutiPercentError("1 < Percent win <= 95")
 
         random_number = randint(0, 999_999)
