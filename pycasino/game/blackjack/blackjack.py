@@ -22,8 +22,8 @@ class Blackjack(CardGame):
         self.deck = deck
         self.player_hand = player_hand
         self.dealer_hand = dealer_hand
+        self.game_hash = None
 
-        self.game_hash = 0
         self._actual_hand_index = 0
 
     def _check_fullness_hands(self) -> bool:
