@@ -35,27 +35,33 @@ class ClassicSlot(AbstractGame):
         return hash_game
 
     def start_game(self, bet: int) -> 'ResultGame':
-        # Делаем сгенерированный хеш неактивным, чтобы игру можно было проверить после завершения
-        HashGame.find_hash(self._game_hash).end_game()
-
         self.bet = bet
         self.bool_bonus = self._check_bonus_symbol()
 
         winning_symbols = self._calculate_pay_lines()
+        return self._get_result_game(winning_symbols)
+
+    def _get_result_game(self, winning_symbols: list['Symbol']):
+        # Делаем сгенерированный хеш неактивным, чтобы игру можно было проверить после завершения
+        HashGame.find_hash(self._game_hash).end_game()
+
+        def calculate_winning_bet():
+            winning_bet = 0
+            for symbol in winning_symbols:
+                if symbol.multiplier_bet:
+                    winning_bet += self.bet * symbol.multiplier_bet
+
+            return winning_bet
+
         if not winning_symbols:
             return ResultGame(
                 type_result=TypeResultEnum.LOSE,
                 winning_bet=-self.bet
             )
 
-        winning_bet = 0
-        for symbol in winning_symbols:
-            if symbol.multiplier_bet:
-                winning_bet += self.bet * symbol.multiplier_bet
-
         return ResultGame(
             type_result=TypeResultEnum.WIN,
-            winning_bet=winning_bet
+            winning_bet=calculate_winning_bet()
         )
 
     def _check_bonus_symbol(self) -> bool:
