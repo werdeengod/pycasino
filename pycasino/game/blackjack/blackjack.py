@@ -75,14 +75,14 @@ class Blackjack(AbstractGame):
             hole_card=True
         )
 
-        d_count = int(self.dealer_hand)
+        d_count = int(self.dealer_hand) + self.dealer_hand.hand[1].number
         p_count = int(self.player_hand)
 
-        if p_count == 21 and d_count + self.dealer_hand.hand[1].number != 21:
+        if p_count == 21 and d_count != 21:
             self.bet *= 1.5
             return self.stand()
 
-        elif d_count + self.dealer_hand.hand[1].number == 21 and p_count == 21:
+        elif d_count == 21 and p_count == 21:
             return self.stand()
 
     def _get_result_game(self) -> list['ResultGame']:
