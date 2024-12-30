@@ -4,7 +4,7 @@ from pycasino.hash import HashGame
 from pycasino.game.blackjack.cards import Deck, Hand
 from pycasino.game.result_game import ResultGame, TypeResultEnum
 
-from .exceptions import GameError
+from .exceptions import BlackjackError
 
 
 class Blackjack(AbstractGame):
@@ -31,7 +31,7 @@ class Blackjack(AbstractGame):
 
     def _check_fullness_hands(self) -> bool:
         if not self.player_hand and not self.dealer_hand:
-            raise GameError("Hands is not filled with cards. Use start_game() method")
+            raise BlackjackError("Hands is not filled with cards. Use start_game() method")
 
     def _get_actual_hand(self) -> Hand:
         return self.player_hand[self._actual_hand_index] if isinstance(self.player_hand, list) else self.player_hand
@@ -158,7 +158,7 @@ class Blackjack(AbstractGame):
 
         player_hand = self._get_actual_hand()
         if len(player_hand.hand) != 2:
-            raise GameError("Method double() can only be used when the player has not hit() any cards")
+            raise BlackjackError("Method double() can only be used when the player has not hit() any cards")
 
         self.bet *= 2
 

@@ -2,5 +2,5 @@ class SplitHandError(Exception):
     pass
 
 
-class GameError(Exception):
+class BlackjackError(Exception):
     pass

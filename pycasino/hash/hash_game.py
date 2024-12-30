@@ -46,8 +46,9 @@ class HashGame:
         return self._HASHES.get(self.game_hash)
 
     def load_game(self, game: 'AbstractGame') -> None:
-        self.storage.game = game
-        self.storage.game_status = True
+        if not self.storage.game:
+            self.storage.game = game
+            self.storage.game_status = True
 
     def end_game(self):
         self.storage.game_status = False
