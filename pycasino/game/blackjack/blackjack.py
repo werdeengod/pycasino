@@ -78,12 +78,12 @@ class Blackjack(AbstractGame):
         d_count = int(self.dealer_hand)
         p_count = int(self.player_hand)
 
-        if p_count == 21 and d_count != 21:
+        if p_count == 21 and d_count + self.dealer_hand.hand[1].number != 21:
             self.bet *= 1.5
-            return self._get_result_game()
+            return self.stand()
 
-        elif d_count == 21 and p_count == 21:
-            return self._get_result_game()
+        elif d_count + self.dealer_hand.hand[1].number == 21 and p_count == 21:
+            return self.stand()
 
     def _get_result_game(self) -> list['ResultGame']:
         d_count = int(self.dealer_hand)
@@ -147,13 +147,14 @@ class Blackjack(AbstractGame):
 
             fill_dealer_hand()
 
-        # Если у игрока одна рука и сумма меньше 21
-        elif int(self.player_hand) < 21:
+        # Если у игрока одна рука и сумма меньше или равно 21
+        elif int(self.player_hand) <= 21:
             fill_dealer_hand()
 
         return self._get_result_game()
 
     def double(self) -> list['ResultGame'] | None:
+        # Проверяем полноту рук игрока
         self._check_fullness_hands()
 
         player_hand = self._get_actual_hand()

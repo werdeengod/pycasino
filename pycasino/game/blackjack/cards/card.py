@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 @dataclass
 class Card:
-    rank: int
+    id: int
     suit: str
     number: int
 
@@ -15,5 +15,5 @@ class Card:
             14: 'A'
         }
 
-        get_card_name = converter.get(self.rank, self.rank)
+        get_card_name = converter.get(self.id, self.id)
         return f"{get_card_name}{self.suit}"

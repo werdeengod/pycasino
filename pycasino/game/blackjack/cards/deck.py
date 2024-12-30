@@ -23,7 +23,7 @@ class Deck:
                     elif rank == 14:
                         number = 11
 
-                    card = Card(rank=rank, suit=suit, number=number)
+                    card = Card(id=rank, suit=suit, number=number)
                     cards.append(card)
 
         shuffle(cards)
