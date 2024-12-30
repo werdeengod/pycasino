@@ -1,4 +1,4 @@
-from pycasino.abstract import CardGame
+from pycasino.game.abc import AbstractGame
 from pycasino.hash import HashGame
 
 from pycasino.game.blackjack.cards import Deck, Hand
@@ -7,24 +7,27 @@ from pycasino.game.result_game import ResultGame, TypeResultEnum
 from .exceptions import GameError
 
 
-class Blackjack(CardGame):
+class Blackjack(AbstractGame):
     _DECKS_COUNT = 5
 
     def __init__(
             self,
             *,
             deck: Deck,
+            game_hash: str,
             player_hand: Hand | list[Hand] | None = None,
             dealer_hand: Hand | None = None
     ):
-        super().__init__(cards=deck.cards)
+        super().__init__()
 
         self.deck = deck
+        self._game_hash = game_hash
+
         self.player_hand = player_hand
         self.dealer_hand = dealer_hand
-        self._game_hash = None
 
-        self._actual_hand_index = 0
+        self._actual_hand_index = 0  # Отслеживание актуальной руки в split
+        self._end_split_hands: list[list[Hand, bool]] = []  # Завершенные руки в split
 
     def _check_fullness_hands(self) -> bool:
         if not self.player_hand and not self.dealer_hand:
@@ -33,24 +36,36 @@ class Blackjack(CardGame):
     def _get_actual_hand(self) -> Hand:
         return self.player_hand[self._actual_hand_index] if isinstance(self.player_hand, list) else self.player_hand
 
+    def _clear(self):
+        self._actual_hand_index = 0
+        self._end_split_hands = []
+
     @classmethod
     def create_game(cls, decks_count: int | None = None) -> 'HashGame':
         decks_count = cls._DECKS_COUNT if not decks_count else decks_count
         deck = Deck(decks_count=decks_count)
-        blackjack = cls(deck=deck)
 
-        hash_game = HashGame.create_hash(blackjack)
-        blackjack._game_hash = hash_game.game_hash
+        list_game = [str(card) for card in deck.cards]
+        hash_game = HashGame.create_hash(list_game)
+        blackjack = cls(
+            deck=deck,
+            game_hash=hash_game.game_hash
+        )
 
+        hash_game.load_game(game=blackjack)
         return hash_game
 
     def start_game(self, bet: int) -> ResultGame | bool | None:
+        # Чистим временные переменные одной игры
+        self._clear()
+
         self.bet = bet
 
         player_cards = list(filter(lambda x: x, self.deck.deal_hand()))
         dealer_cards = list(filter(lambda x: x, self.deck.deal_hand()))
 
         if len(player_cards) <= 1 or len(dealer_cards) <= 1:
+            # Делаем сгенерированный хеш неактивным, чтобы игру можно было проверить после завершения
             HashGame.find_hash(self._game_hash).end_game()
             return False
 
@@ -73,16 +88,16 @@ class Blackjack(CardGame):
     def _get_result_game(self) -> list['ResultGame']:
         d_count = int(self.dealer_hand)
 
-        def evaluate_result(p_count: int):
+        def evaluate_result(p_count: int, winning_bet: int):
             if (d_count > 21 and p_count <= 21) or (d_count < p_count <= 21):
                 return ResultGame(
                     type_result=TypeResultEnum.WIN,
-                    winning_bet=self.bet
+                    winning_bet=winning_bet
                 )
             elif (p_count < d_count <= 21) or (p_count > 21 and d_count <= 21):
                 return ResultGame(
                     type_result=TypeResultEnum.LOSE,
-                    winning_bet=-self.bet
+                    winning_bet=-winning_bet
                 )
             else:
                 return ResultGame(
@@ -91,23 +106,50 @@ class Blackjack(CardGame):
                 )
 
         if isinstance(self.player_hand, list):
-            return [evaluate_result(int(hand)) for hand in self.player_hand]
+            evaluate_results = []
+
+            # Получаем список завершенных рук с картами
+            end_hands_list = [hand[0] for hand in self._end_split_hands]
+
+            for hand in self.player_hand:
+                if hand in end_hands_list:
+                    index = end_hands_list.index(hand)
+
+                    # Если у руки нет результата
+                    if self._end_split_hands[index][1] is False:
+                        bet = self.bet * 1.5 if len(hand.hand) == 2 else self.bet
+
+                        self._end_split_hands[index][1] = True
+                        evaluate_results.append(evaluate_result(int(hand), bet))
+
+            return evaluate_results
         else:
-            return [evaluate_result(int(self.player_hand))]
+            return [evaluate_result(int(self.player_hand), self.bet)]
 
     def stand(self) -> list['ResultGame'] | None:
+        # Проверяем полноту рук игрока
         self._check_fullness_hands()
 
-        if isinstance(self.player_hand, list) and len(self.player_hand) - 1 != self._actual_hand_index:
-            self._actual_hand_index += 1
-            return
-
-        if int(self._get_actual_hand()) < 21:
+        def fill_dealer_hand():
             self.dealer_hand.hole_card = False
 
             while int(self.dealer_hand) < 17:
                 deal_card = self.deck.deal()
                 self.dealer_hand.add_card(deal_card)
+
+        # Если у игрока несколько рук (например, после split)
+        if isinstance(self.player_hand, list):
+            self._end_split_hands.append([self.player_hand[self._actual_hand_index], False])
+
+            if len(self.player_hand) - len(self._end_split_hands) != 0:
+                self._actual_hand_index += 1
+                return
+
+            fill_dealer_hand()
+
+        # Если у игрока одна рука и сумма меньше 21
+        elif int(self.player_hand) < 21:
+            fill_dealer_hand()
 
         return self._get_result_game()
 
@@ -126,25 +168,32 @@ class Blackjack(CardGame):
         return self.stand()
 
     def split(self) -> list['ResultGame'] | None:
+        # Проверяем полноту рук игрока
         self._check_fullness_hands()
 
+        # Делим руку на 2 части, создав в переменной список
         self.player_hand = self.player_hand.split_hand()
-        result_hand = []
+        result_hand = None
 
-        for hand in self.player_hand:
+        for index, hand in enumerate(self.player_hand):
             deal_card = self.deck.deal()
             hand.add_card(deal_card)
 
-            if int(hand) > 21:
-                result_hand.append(self.stand())
+            # Если у определенной руки выпадает блэкджек
+            if int(hand) == 21:
 
-            elif int(hand) == 21:
-                result_hand.append(self.stand())
+                # Если у дилера может быть блэкджек, то результат игры еще не определен
+                if int(self.dealer_hand) == 10 or int(self.dealer_hand) == 11:
+                    return self.stand()
 
-        if result_hand:
-            return result_hand
+                self._actual_hand_index = (len(self.player_hand) - 1) - index
+                self._end_split_hands.append([hand, False])
+                result_hand = self._get_result_game()
+
+        return result_hand
 
     def hit(self) -> list['ResultGame'] | None:
+        # Проверяем полноту рук игрока
         self._check_fullness_hands()
 
         deal_card = self.deck.deal()

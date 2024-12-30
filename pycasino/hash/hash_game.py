@@ -5,14 +5,14 @@ import uuid
 import hashlib
 
 if TYPE_CHECKING:
-    from pycasino.abstract import AbstractGame
+    from pycasino.game.abc import AbstractGame
 
 
 @dataclass
 class Storage:
-    game: 'AbstractGame'
     byte_string: bytes
-    game_status: bool
+    game_status: bool = False
+    game: 'AbstractGame' = None
 
 
 class HashGame:
@@ -23,19 +23,14 @@ class HashGame:
         self.game_hash = game_hash
 
     @classmethod
-    def create_hash(cls, game: 'AbstractGame') -> 'HashGame':
+    def create_hash(cls, list_game: list) -> 'HashGame':
         salt = uuid.uuid4().hex.encode(cls._CODE)
-        byte_string = ','.join(list(game)).encode(cls._CODE) + '_'.encode(cls._CODE) + salt
+        byte_string = ','.join(list_game).encode(cls._CODE) + '_'.encode(cls._CODE) + salt
 
         md5_hash = hashlib.md5(byte_string)
         get_hash = md5_hash.hexdigest()
 
-        cls._HASHES[get_hash] = Storage(
-            game=game,
-            byte_string=byte_string,
-            game_status=True
-        )
-
+        cls._HASHES[get_hash] = Storage(byte_string=byte_string)
         return cls(get_hash)
 
     @classmethod
@@ -50,5 +45,9 @@ class HashGame:
     def storage(self) -> 'Storage':
         return self._HASHES.get(self.game_hash)
 
+    def load_game(self, game: 'AbstractGame') -> None:
+        self.storage.game = game
+        self.storage.game_status = True
+
     def end_game(self):
-        self._HASHES.get(self.game_hash).game_status = False
+        self.storage.game_status = False

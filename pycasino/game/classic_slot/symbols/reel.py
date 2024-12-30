@@ -19,7 +19,7 @@ class Reel:
                 Symbol(id=6, emoji='🍒', chance=0.25, multiplier_bet=0.5)
             )
 
-        if sum([symbol.chance for symbol in symbols]) != 1:
+        if sum([symbol.chance for symbol in self.symbols]) != 1:
             raise ReelError("Chances in symbols > 1!")
 
         self.weighted_symbols = self._create_weighted_symbols()

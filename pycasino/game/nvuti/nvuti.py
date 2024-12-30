@@ -1,7 +1,7 @@
 from random import randint
 
 from pycasino.hash import HashGame
-from pycasino.abstract import AbstractGame
+from pycasino.game.abc import AbstractGame
 
 from pycasino.game.result_game import ResultGame, TypeResultEnum
 from pycasino.game.nvuti.exceptions import NvutiPercentError
@@ -13,18 +13,15 @@ class Nvuti(AbstractGame):
             self,
             percent_win: int,
             type_number: TypeNumberEnum,
-            random_number: int
+            random_number: int,
+            game_hash: str
     ):
         super().__init__()
 
         self.percent_win = percent_win
         self.type_number = type_number
         self.random_number = random_number
-        self._game_hash = None
-
-    def __iter__(self) -> list:
-        number = [str(self.random_number)]
-        return iter(number)
+        self._game_hash = game_hash
 
     @classmethod
     def create_game(cls, percent_win: int, type_number: TypeNumberEnum) -> 'HashGame':
@@ -33,18 +30,21 @@ class Nvuti(AbstractGame):
 
         random_number = randint(0, 999_999)
 
+        list_game = [str(random_number)]
+        hash_game = HashGame.create_hash(list_game=list_game)
+
         nvuti_game = cls(
             percent_win=percent_win,
             type_number=type_number,
-            random_number=random_number
+            random_number=random_number,
+            game_hash=hash_game.game_hash
         )
 
-        hash_game = HashGame.create_hash(nvuti_game)
-        nvuti_game._game_hash = hash_game.game_hash
-
+        hash_game.load_game(nvuti_game)
         return hash_game
 
     def start_game(self, bet: int) -> 'ResultGame':
+        # Делаем сгенерированный хеш неактивным, чтобы игру можно было проверить после завершения
         HashGame.find_hash(self._game_hash).end_game()
 
         self.bet = bet

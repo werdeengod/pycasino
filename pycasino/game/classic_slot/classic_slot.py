@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from pycasino.abstract import SlotGame
+from pycasino.game.abc import AbstractGame
 from pycasino.hash import HashGame
 
 from pycasino.game.classic_slot.symbols import Matrix, TypeMatrix
@@ -10,26 +10,32 @@ if TYPE_CHECKING:
     from pycasino.game.classic_slot.symbols import Symbol, Reel
 
 
-class ClassicSlot(SlotGame):
-    def __init__(self, matrix: Matrix):
-        super().__init__(matrix.fields)
+class ClassicSlot(AbstractGame):
+    def __init__(self, matrix: Matrix, game_hash: str):
+        super().__init__()
 
         self.matrix = matrix
+        self._game_hash = game_hash
+
         self.bool_bonus = False
-        self._game_hash = None
 
     @classmethod
     def create_game(cls, rows: int, columns: int, reel: 'Reel' = None) -> 'HashGame':
         type_matrix = TypeMatrix(rows=rows, columns=columns)
         matrix = Matrix.create_matrix(type_matrix=type_matrix, reel=reel)
-        classic_slot = cls(matrix=matrix)
 
-        hash_game = HashGame.create_hash(classic_slot)
-        classic_slot._game_hash = hash_game.game_hash
+        list_game = [str(symbol) for field in matrix.fields for symbol in field]
+        hash_game = HashGame.create_hash(list_game)
+        classic_slot = cls(
+            matrix=matrix,
+            game_hash=hash_game.game_hash
+        )
 
+        hash_game.load_game(game=classic_slot)
         return hash_game
 
     def start_game(self, bet: int) -> 'ResultGame':
+        # Делаем сгенерированный хеш неактивным, чтобы игру можно было проверить после завершения
         HashGame.find_hash(self._game_hash).end_game()
 
         self.bet = bet
@@ -53,11 +59,12 @@ class ClassicSlot(SlotGame):
         )
 
     def _check_bonus_symbol(self) -> bool:
+        # Подсчет символов бонуса, если такие есть
         counter = 0
 
         columns = self.matrix.type_matrix.columns
         for column in range(columns):
-            for symbol in self.fields[column]:
+            for symbol in self.matrix.fields[column]:
                 if symbol.bonus is True:
                     counter += 1
 
@@ -71,7 +78,9 @@ class ClassicSlot(SlotGame):
 
         winning_symbols = []
         for line in pay_lines:
-            symbols_in_line = [self.fields[col][row] for col, row in line]
+            symbols_in_line = [self.matrix.fields[col][row] for col, row in line]
+
+            # Проверяем одинаковые символы на линии
             if len(set(symbols_in_line)) == 1:
                 winning_symbols.append(symbols_in_line[0])
 
