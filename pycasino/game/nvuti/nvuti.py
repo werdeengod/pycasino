@@ -48,17 +48,23 @@ class Nvuti(AbstractGame):
         multiplier_bet = round(100 / self.percent_win, 2)
 
         if self.type_number.value == 1:
-            coordinates = (0, self.percent_win * 10_000)
+            coordinates = [0, self.percent_win * 10_000]
         else:
-            coordinates = ((999_999 - self.percent_win * 10_000), 999_999)
+            coordinates = [
+                (999_999 - self.percent_win * 10_000),
+                999_999
+            ]
 
-        low, high = coordinates
-        return self._get_result_game(low, high, multiplier_bet)
+        return self._get_result_game(
+            multiplier_bet=multiplier_bet,
+            coordinates=coordinates
+        )
 
-    def _get_result_game(self, low: int, high: int, multiplier_bet: int) -> 'ResultGame':
+    def _get_result_game(self, coordinates: list[int], multiplier_bet: int) -> 'ResultGame':
         # Делаем сгенерированный хеш неактивным, чтобы игру можно было проверить после завершения
         HashGame.find_hash(self._game_hash).end_game()
 
+        low, high = coordinates
         if low <= self.random_number <= high:
             return ResultGame(
                 type_result=TypeResultEnum.WIN,
