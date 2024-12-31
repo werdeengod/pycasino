@@ -26,8 +26,11 @@ class Blackjack(AbstractGame):
         self.player_hand = player_hand
         self.dealer_hand = dealer_hand
 
-        self._actual_hand_index = 0  # Отслеживание актуальной руки в split
-        self._end_split_hands: list[list[Hand, bool]] = []  # Завершенные руки в split
+        # Отслеживание актуальной руки в split
+        self._actual_hand_index = 0
+
+        # Завершенные руки в split. Значение bool - результат игры
+        self._end_split_hands: list[list[Hand, bool]] = []
 
     def _check_fullness_hands(self) -> bool:
         if not self.player_hand and not self.dealer_hand:
@@ -141,8 +144,17 @@ class Blackjack(AbstractGame):
         if isinstance(self.player_hand, list):
             self._end_split_hands.append([self.player_hand[self._actual_hand_index], False])
 
-            if len(self.player_hand) - len(self._end_split_hands) != 0:
-                self._actual_hand_index += 1
+            # Если законченные руки не совпадают с играющими, то продолжить игру
+            if len(self.player_hand) != len(self._end_split_hands):
+
+                # Если вторая рука с блэкджеком, то переходим на первую
+                if self._actual_hand_index == 1:
+                    self._actual_hand_index = 0
+
+                else:
+                    # Стандартная итерация рук
+                    self._actual_hand_index += 1
+
                 return
 
             fill_dealer_hand()
@@ -182,12 +194,12 @@ class Blackjack(AbstractGame):
 
             # Если у определенной руки выпадает блэкджек
             if int(hand) == 21:
+                self._actual_hand_index = (len(self.player_hand) - 1) - index
 
                 # Если у дилера может быть блэкджек, то результат игры еще не определен
                 if int(self.dealer_hand) == 10 or int(self.dealer_hand) == 11:
                     return self.stand()
 
-                self._actual_hand_index = (len(self.player_hand) - 1) - index
                 self._end_split_hands.append([hand, False])
                 result_hand = self._get_result_game()
 
