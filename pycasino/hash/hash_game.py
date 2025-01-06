@@ -50,5 +50,5 @@ class HashGame:
             self.storage.game = game
             self.storage.game_status = True
 
-    def end_game(self):
+    def end_game(self) -> None:
         self.storage.game_status = False

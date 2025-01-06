@@ -1,44 +1,8 @@
-from dataclasses import dataclass
-
-from pycasino.game.classic_slot.symbols import Reel
+from .payline_abc import PaylineABC
 
 
-@dataclass
-class TypeMatrix:
-    rows: int
-    columns: int
-
-    def __str__(self):
-        return f"{self.rows}:{self.columns}"
-
-
-class Matrix:
-    def __init__(self, fields: list[list, ...], type_matrix: TypeMatrix):
-        self.fields = fields
-        self.type_matrix = type_matrix
-
-    @classmethod
-    def create_matrix(cls, type_matrix: TypeMatrix, reel: Reel | None = None) -> 'Matrix':
-        reel = Reel() if not reel else reel
-
-        fields = []
-        for y in range(type_matrix.columns):
-            field = []
-
-            for x in range(type_matrix.rows):
-                symbol = reel.spin()
-                if symbol.bonus is True and symbol in field:
-                    while symbol.bonus is True:
-                        symbol = reel.spin()
-
-                field.append(symbol)
-
-            fields.append(field)
-
-        return cls(fields, type_matrix)
-
-    def get_pay_lines(self) -> tuple[list]:
-        # pay lines format (y, x)
+class DefaultPayline(PaylineABC):
+    def get(self) -> tuple[list[tuple]]:
         pay_lines = ([])
 
         if str(self.type_matrix) == "5:3":

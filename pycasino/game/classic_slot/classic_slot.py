@@ -1,17 +1,18 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Type
 
 from pycasino.game.abc import AbstractGame
 from pycasino.hash import HashGame
 
-from pycasino.game.classic_slot.symbols import Matrix, TypeMatrix
+from pycasino.game.classic_slot.matrix import SlotMatrix, TypeMatrix
 from pycasino.game.result_game import ResultGame, TypeResultEnum
 
 if TYPE_CHECKING:
+    from pycasino.game.classic_slot.lines import PaylineABC
     from pycasino.game.classic_slot.symbols import Symbol, Reel
 
 
 class ClassicSlot(AbstractGame):
-    def __init__(self, matrix: Matrix, game_hash: str):
+    def __init__(self, matrix: SlotMatrix, game_hash: str):
         super().__init__()
 
         self.matrix = matrix
@@ -20,9 +21,16 @@ class ClassicSlot(AbstractGame):
         self.bool_bonus = False
 
     @classmethod
-    def create_game(cls, rows: int, columns: int, reel: 'Reel' = None) -> 'HashGame':
+    def create_game(
+            cls,
+            rows: int,
+            columns: int,
+            reel: 'Reel' = None,
+            payline: Type['PaylineABC'] = None
+    ) -> 'HashGame':
+
         type_matrix = TypeMatrix(rows=rows, columns=columns)
-        matrix = Matrix.create_matrix(type_matrix=type_matrix, reel=reel)
+        matrix = SlotMatrix.create_matrix(type_matrix=type_matrix, reel=reel, payline=payline)
 
         list_game = [str(symbol) for field in matrix.fields for symbol in field]
         hash_game = HashGame.create_hash(list_game)
