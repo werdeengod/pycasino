@@ -16,7 +16,7 @@ class AbstractGame(ABC):
         pass
 
     @abstractmethod
-    def start_game(self, bet: int) -> 'ResultGame':
+    def start_game(self, **kwargs: Any) -> 'ResultGame':
         pass
 
     @abstractmethod

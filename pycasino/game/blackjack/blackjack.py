@@ -50,6 +50,7 @@ class Blackjack(AbstractGame):
 
         list_game = [str(card) for card in deck.cards]
         hash_game = HashGame.create_hash(list_game)
+
         blackjack = cls(
             deck=deck,
             game_hash=hash_game.game_hash
