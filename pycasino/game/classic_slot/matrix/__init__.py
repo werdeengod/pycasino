@@ -1,2 +1,2 @@
-from .type_matrix import TypeMatrix
+from .settings_matrix import SettingsMatrix
 from .slot_matrix import SlotMatrix

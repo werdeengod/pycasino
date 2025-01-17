@@ -1,14 +1,13 @@
-from typing import TYPE_CHECKING, Type
+from typing import TYPE_CHECKING
 
 from pycasino.game.abc import AbstractGame
 from pycasino.hash import HashGame
 
-from pycasino.game.classic_slot.matrix import SlotMatrix, TypeMatrix
+from pycasino.game.classic_slot.matrix import SlotMatrix, SettingsMatrix
 from pycasino.game.result_game import ResultGame, TypeResultEnum
 
 if TYPE_CHECKING:
-    from pycasino.game.classic_slot.lines import PaylineABC
-    from pycasino.game.classic_slot.symbols import Symbol, Reel
+    from pycasino.game.classic_slot.symbols import Symbol
 
 
 class ClassicSlot(AbstractGame):
@@ -21,19 +20,11 @@ class ClassicSlot(AbstractGame):
         self.bool_bonus = False
 
     @classmethod
-    def create_game(
-            cls,
-            rows: int,
-            columns: int,
-            reel: 'Reel' = None,
-            payline: Type['PaylineABC'] = None
-    ) -> 'HashGame':
-
-        type_matrix = TypeMatrix(rows=rows, columns=columns)
-        matrix = SlotMatrix.create_matrix(type_matrix=type_matrix, reel=reel, payline=payline)
-
+    def create_game(cls, settings_matrix: 'SettingsMatrix') -> 'HashGame':
+        matrix = SlotMatrix.create_matrix(settings_matrix=settings_matrix)
         list_game = [str(symbol) for field in matrix.fields for symbol in field]
         hash_game = HashGame.create_hash(list_game)
+
         classic_slot = cls(
             matrix=matrix,
             game_hash=hash_game.game_hash
@@ -76,23 +67,23 @@ class ClassicSlot(AbstractGame):
         # Подсчет символов бонуса, если такие есть
         counter = 0
 
-        columns = self.matrix.type_matrix.columns
-        for column in range(columns):
-            for symbol in self.matrix.fields[column]:
+        rows = self.matrix.settings_matrix.rows
+        for row in range(rows):
+            for symbol in self.matrix.fields[row]:
                 if symbol.bonus is True:
                     counter += 1
 
-        if counter == columns:
+        if counter == rows:
             return True
 
         return False
 
     def _calculate_pay_lines(self) -> list['Symbol']:
-        pay_lines = self.matrix.get_pay_lines()
+        pay_lines = self.matrix.settings_matrix.payline()
 
         winning_symbols = []
         for line in pay_lines:
-            symbols_in_line = [self.matrix.fields[col][row] for col, row in line]
+            symbols_in_line = [self.matrix.fields[row][col] for row, col in line]
 
             # Проверяем одинаковые символы на линии
             if len(set(symbols_in_line)) == 1:
