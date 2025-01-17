@@ -13,7 +13,7 @@ class SettingsMatrix(ABC):
     @classmethod
     def from_str(cls, string: str) -> 'SettingsMatrix':
         string_split = string.split(':')
-        return cls(string_split[1], string_split[0])
+        return cls(int(string_split[1]), int(string_split[0]))
 
     @abstractmethod
     def payline(self) -> tuple:
