@@ -8,7 +8,7 @@ class SettingsMatrix(ABC):
         self.columns = columns
 
     def __str__(self):
-        return f"{self.columns}:{self.rows}"
+        return f"{self.rows}:{self.columns}"
 
     @classmethod
     def from_str(cls, string: str) -> 'SettingsMatrix':

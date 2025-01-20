@@ -43,12 +43,17 @@ class HashGame:
 
     @property
     def storage(self) -> 'Storage':
-        return self._HASHES.get(self.game_hash)
+        storage = self._HASHES[self.game_hash]
+        return storage
 
     def load_game(self, game: 'AbstractGame') -> None:
         if not self.storage.game:
             self.storage.game = game
             self.storage.game_status = True
+
+    def delete_hash(self) -> None:
+        if self._HASHES.get(self.game_hash):
+            del self._HASHES[self.game_hash]
 
     def end_game(self) -> None:
         self.storage.game_status = False
