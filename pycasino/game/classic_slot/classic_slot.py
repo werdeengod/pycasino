@@ -67,7 +67,7 @@ class ClassicSlot(AbstractGame):
         # Подсчет символов бонуса, если такие есть
         counter = 0
 
-        rows = self.matrix.settings_matrix.rows
+        rows = self.matrix.settings_matrix.ROWS
         for row in range(rows):
             for symbol in self.matrix.fields[row]:
                 if symbol.bonus is True:

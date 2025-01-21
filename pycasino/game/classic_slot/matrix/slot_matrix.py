@@ -14,10 +14,10 @@ class SlotMatrix:
         reel = settings_matrix.reel()
 
         fields = []
-        for y in range(settings_matrix.rows):
+        for y in range(settings_matrix.ROWS):
             field = []
 
-            for x in range(settings_matrix.columns):
+            for x in range(settings_matrix.COLUMNS):
                 symbol = reel.spin()
                 if symbol.bonus is True and symbol in field:
                     while symbol.bonus is True:

@@ -3,17 +3,11 @@ from pycasino.game.classic_slot.symbols import Reel
 
 
 class SettingsMatrix(ABC):
-    def __init__(self, rows: int, columns: int):
-        self.rows = rows
-        self.columns = columns
+    ROWS: int
+    COLUMNS: int
 
     def __str__(self):
-        return f"{self.rows}:{self.columns}"
-
-    @classmethod
-    def from_str(cls, string: str) -> 'SettingsMatrix':
-        string_split = string.split(':')
-        return cls(int(string_split[1]), int(string_split[0]))
+        return f"{self.ROWS}:{self.COLUMNS}"
 
     @abstractmethod
     def payline(self) -> tuple:
