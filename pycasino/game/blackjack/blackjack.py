@@ -118,7 +118,7 @@ class Blackjack(AbstractGame):
                     type_result=TypeResultEnum.WIN,
                     winning_bet=winning_bet
                 )
-            elif (p_count < d_count <= 21) or (p_count > 21 and d_count <= 21):
+            elif (p_count < d_count <= 21) or (p_count > 21):
                 return ResultGame(
                     type_result=TypeResultEnum.LOSE,
                     winning_bet=-winning_bet
