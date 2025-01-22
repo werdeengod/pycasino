@@ -198,6 +198,8 @@ class Blackjack(AbstractGame):
         # Проверяем полноту рук игрока
         self._check_fullness_hands()
 
+        self.bet *= 2
+
         # Делим руку на 2 части, создав в переменной список
         self.player_hand = self.player_hand.split_hand()
         result_hand = None
