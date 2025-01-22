@@ -147,6 +147,9 @@ class Blackjack(AbstractGame):
                         self._end_split_hands[index][1] = True
                         evaluate_results.append(evaluate_result(int(hand), bet))
 
+                # Обнуляем общее количество ставок для не проверенной руки
+                self.total_bet = self.bet * 2
+
             return evaluate_results
         else:
             return [evaluate_result(int(self.player_hand), self.total_bet)]
