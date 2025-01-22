@@ -137,7 +137,7 @@ class Blackjack(AbstractGame):
                         bet = self.bet * 1.5 if len(hand.hand) == 2 else self.bet
 
                         self._end_split_hands[index][1] = True
-                        evaluate_results.append(evaluate_result(int(hand), bet))
+                        evaluate_results.append(evaluate_result(int(hand), bet / 2))
 
             return evaluate_results
         else:
