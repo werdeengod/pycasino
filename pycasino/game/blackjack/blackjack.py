@@ -206,7 +206,6 @@ class Blackjack(AbstractGame):
 
         # Делим руку на 2 части, создав в переменной список
         self.player_hand = self.player_hand.split_hand()
-        result_hand = None
 
         for index, hand in enumerate(self.player_hand):
             deal_card = self.deck.deal()
@@ -214,16 +213,8 @@ class Blackjack(AbstractGame):
 
             # Если у определенной руки выпадает блэкджек
             if int(hand) == 21:
-                self._actual_hand_index = (len(self.player_hand) - 1) - index
-
-                # Если у дилера может быть блэкджек, то результат игры еще не определен
-                if int(self.dealer_hand) == 10 or int(self.dealer_hand) == 11:
-                    return self.stand()
-
-                self._end_split_hands.append([hand, False])
-                result_hand = self._get_result_game()
-
-        return result_hand
+                self._actual_hand_index = index
+                return self.stand()
 
     def hit(self) -> list['ResultGame'] | None:
         # Проверяем полноту рук игрока и дилера
