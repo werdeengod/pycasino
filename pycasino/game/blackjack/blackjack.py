@@ -31,6 +31,8 @@ class Blackjack(AbstractGame):
         self._dealer_emoji = dealer_emoji
         self._player_emoji = player_emoji
 
+        self.total_bet = 0
+
         # Отслеживание актуальной руки в split
         self._actual_hand_index = 0
 
@@ -76,6 +78,7 @@ class Blackjack(AbstractGame):
         self._clear()
 
         self.bet = bet
+        self.total_bet = bet
 
         player_cards = list(filter(lambda x: x, self.deck.deal_hand()))
         dealer_cards = list(filter(lambda x: x, self.deck.deal_hand()))
@@ -134,17 +137,18 @@ class Blackjack(AbstractGame):
 
                     # Если у руки нет результата
                     if self._end_split_hands[index][1] is False:
-                        bet = self.bet * 1.5 if len(hand.hand) == 2 else self.bet
+                        bet = self.total_bet - self.bet
+                        bet = bet * 1.5 if len(hand.hand) == 2 else bet
 
                         self._end_split_hands[index][1] = True
-                        evaluate_results.append(evaluate_result(int(hand), bet / 2))
+                        evaluate_results.append(evaluate_result(int(hand), bet))
 
             return evaluate_results
         else:
-            return [evaluate_result(int(self.player_hand), self.bet)]
+            return [evaluate_result(int(self.player_hand), self.total_bet)]
 
     def stand(self) -> list['ResultGame'] | None:
-        # Проверяем полноту рук игрока
+        # Проверяем полноту рук игрока и дилера
         self._check_fullness_hands()
 
         def fill_dealer_hand():
@@ -180,14 +184,14 @@ class Blackjack(AbstractGame):
         return self._get_result_game()
 
     def double(self) -> list['ResultGame'] | None:
-        # Проверяем полноту рук игрока
+        # Проверяем полноту рук игрока и дилера
         self._check_fullness_hands()
 
         player_hand = self._get_actual_hand()
         if len(player_hand.hand) != 2:
             raise BlackjackError("Method double() can only be used when the player has not hit() any cards")
 
-        self.bet *= 2
+        self.total_bet += self.bet
 
         deal_card = self.deck.deal()
         player_hand.add_card(deal_card)
@@ -195,10 +199,10 @@ class Blackjack(AbstractGame):
         return self.stand()
 
     def split(self) -> list['ResultGame'] | None:
-        # Проверяем полноту рук игрока
+        # Проверяем полноту рук игрока и дилера
         self._check_fullness_hands()
 
-        self.bet *= 2
+        self.total_bet += self.bet
 
         # Делим руку на 2 части, создав в переменной список
         self.player_hand = self.player_hand.split_hand()
@@ -222,7 +226,7 @@ class Blackjack(AbstractGame):
         return result_hand
 
     def hit(self) -> list['ResultGame'] | None:
-        # Проверяем полноту рук игрока
+        # Проверяем полноту рук игрока и дилера
         self._check_fullness_hands()
 
         deal_card = self.deck.deal()
