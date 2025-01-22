@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Union
 from abc import ABC, abstractmethod
 
 if TYPE_CHECKING:
@@ -16,9 +16,9 @@ class AbstractGame(ABC):
         pass
 
     @abstractmethod
-    def start_game(self, **kwargs: Any) -> 'ResultGame' | list['ResultGame']:
+    def start_game(self, **kwargs: Any) -> Union['ResultGame', list['ResultGame']]:
         pass
 
     @abstractmethod
-    def _get_result_game(self, **kwargs: Any) -> 'ResultGame' | list['ResultGame']:
+    def _get_result_game(self, **kwargs: Any) -> Union['ResultGame', list['ResultGame']]:
         pass
