@@ -16,9 +16,9 @@ class AbstractGame(ABC):
         pass
 
     @abstractmethod
-    def start_game(self, **kwargs: Any) -> 'ResultGame':
+    def start_game(self, **kwargs: Any) -> 'ResultGame' | list['ResultGame']:
         pass
 
     @abstractmethod
-    def _get_result_game(self, **kwargs: Any) -> 'ResultGame':
+    def _get_result_game(self, **kwargs: Any) -> 'ResultGame' | list['ResultGame']:
         pass

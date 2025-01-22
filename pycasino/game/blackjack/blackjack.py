@@ -77,7 +77,7 @@ class Blackjack(AbstractGame):
         hash_game.load_game(game=blackjack)
         return hash_game
 
-    def start_game(self, bet: int) -> ResultGame | bool | None:
+    def start_game(self, bet: int) -> list['ResultGame'] | bool | None:
         # Чистим временные переменные одной игры
         self._clear()
 
