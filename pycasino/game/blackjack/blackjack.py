@@ -15,7 +15,8 @@ class Blackjack(AbstractGame):
             *,
             deck: Deck,
             game_hash: str,
-            dealer_emoji: str,
+            dealer_emoji: str = '👨🏻',
+            player_emoji: str = '👤',
             player_hand: Hand | list[Hand] | None = None,
             dealer_hand: Hand | None = None
     ):
@@ -23,20 +24,18 @@ class Blackjack(AbstractGame):
 
         self.deck = deck
         self._game_hash = game_hash
-        self._dealer_emoji = dealer_emoji
 
         self.player_hand = player_hand
         self.dealer_hand = dealer_hand
+
+        self._dealer_emoji = dealer_emoji
+        self._player_emoji = player_emoji
 
         # Отслеживание актуальной руки в split
         self._actual_hand_index = 0
 
         # Завершенные руки в split. Значение bool - является ли рука проверенной
         self._end_split_hands: list[list[Hand, bool]] = []
-
-    @property
-    def get_dealer_emoji(self):
-        return self._dealer_emoji
 
     def _check_fullness_hands(self) -> bool:
         if not self.player_hand and not self.dealer_hand:
@@ -50,7 +49,12 @@ class Blackjack(AbstractGame):
         self._end_split_hands = []
 
     @classmethod
-    def create_game(cls, dealer_emoji: str = '👨🏻', decks_count: int | None = None) -> 'HashGame':
+    def create_game(
+            cls,
+            decks_count: int | None = None,
+            dealer_emoji: str = '👨🏻',
+            player_emoji: str = '👤'
+    ) -> 'HashGame':
         decks_count = cls._DECKS_COUNT if not decks_count else decks_count
         deck = Deck(decks_count=decks_count)
 
@@ -60,7 +64,8 @@ class Blackjack(AbstractGame):
         blackjack = cls(
             deck=deck,
             game_hash=hash_game.game_hash,
-            dealer_emoji=dealer_emoji
+            dealer_emoji=dealer_emoji,
+            player_emoji=player_emoji
         )
 
         hash_game.load_game(game=blackjack)
@@ -80,10 +85,11 @@ class Blackjack(AbstractGame):
             HashGame.find_hash(self._game_hash).end_game()
             return False
 
-        self.player_hand = Hand(hand=player_cards)
+        self.player_hand = Hand(hand=player_cards, emoji=self._player_emoji)
         self.dealer_hand = Hand(
             hand=dealer_cards,
-            hole_card=True
+            hole_card=True,
+            emoji=self._dealer_emoji
         )
 
         d_count = int(self.dealer_hand) + self.dealer_hand.hand[1].number
