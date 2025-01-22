@@ -103,7 +103,7 @@ class Blackjack(AbstractGame):
         p_count = int(self.player_hand)
 
         if p_count == 21 and d_count != 21:
-            self.bet *= 1.5
+            self.total_bet *= 1.5
             return self.stand()
 
         elif d_count == 21 and p_count == 21:
@@ -142,7 +142,7 @@ class Blackjack(AbstractGame):
                     # Если у руки нет результата
                     if self._end_split_hands[index][1] is False:
                         bet = self.total_bet - self.bet
-                        bet = bet * 1.5 if len(hand.hand) == 2 else bet
+                        bet = bet * 1.5 if len(hand.hand) == 2 and int(hand) == 21 else bet
 
                         self._end_split_hands[index][1] = True
                         evaluate_results.append(evaluate_result(int(hand), bet))
