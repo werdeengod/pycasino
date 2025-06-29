@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING
 
 from pycasino.game.abc import AbstractGame
-from pycasino.hash import Hash
+from pycasino.hash import Hash, Storage
 
 from pycasino.game.classic_slot.matrix import SlotMatrix, SettingsMatrix
 from pycasino.game.result_game import ResultGame, TypeResultEnum
@@ -18,7 +18,7 @@ class ClassicSlot(AbstractGame):
         self.bool_bonus = False
 
     @classmethod
-    def create_game(cls, settings_matrix: 'SettingsMatrix') -> 'Hash':
+    def create_game(cls, settings_matrix: 'SettingsMatrix') -> 'Storage':
         matrix = SlotMatrix.create_matrix(settings_matrix=settings_matrix)
         list_game = [str(symbol) for field in matrix.fields for symbol in field]
         hash_game = Hash.create_hash(list_game)
@@ -29,7 +29,7 @@ class ClassicSlot(AbstractGame):
         )
 
         hash_game.storage.load_game(game=classic_slot)
-        return hash_game
+        return hash_game.storage
 
     def start_game(self, bet: int) -> 'ResultGame':
         self.bet = bet

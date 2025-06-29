@@ -1,5 +1,5 @@
 from pycasino.game.abc import AbstractGame
-from pycasino.hash import Hash
+from pycasino.hash import Hash, Storage
 
 from pycasino.game.blackjack.cards import Deck, Hand
 from pycasino.game.result_game import ResultGame, TypeResultEnum
@@ -59,7 +59,7 @@ class Blackjack(AbstractGame):
             decks_count: int | None = None,
             dealer_emoji: str = '👨🏻',
             player_emoji: str = '👤'
-    ) -> 'Hash':
+    ) -> 'Storage':
         decks_count = cls._DECKS_COUNT if not decks_count else decks_count
         deck = Deck(decks_count=decks_count)
 
@@ -74,7 +74,7 @@ class Blackjack(AbstractGame):
         )
 
         hash_game.storage.load_game(game=blackjack)
-        return hash_game
+        return hash_game.storage
 
     def start_game(self, bet: int) -> list['ResultGame'] | bool | None:
         # Чистим временные переменные одной игры

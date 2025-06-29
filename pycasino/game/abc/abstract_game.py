@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING, Any, Union
 from abc import ABC, abstractmethod
 
-from pycasino.hash import Hash
+from pycasino.hash import Hash, Storage
 
 if TYPE_CHECKING:
     from pycasino.game.result_game import ResultGame
@@ -15,7 +15,7 @@ class AbstractGame(ABC):
 
     @classmethod
     @abstractmethod
-    def create_game(cls, **kwargs: Any) -> 'Hash':
+    def create_game(cls, **kwargs: Any) -> 'Storage':
         pass
 
     @abstractmethod

@@ -1,10 +1,14 @@
+from typing import TypeVar, Generic
 import uuid
 import hashlib
 
 from .storage import Storage
 
 
-class Hash:
+T = TypeVar('T')
+
+
+class Hash(Generic[T]):
     _HASHES: dict[str, 'Storage'] = {}
     _CODE: str = 'UTF-8'
 
@@ -31,7 +35,7 @@ class Hash:
         return cls(game_hash)
 
     @property
-    def storage(self) -> 'Storage':
+    def storage(self) -> 'Storage[T]':
         storage = self._HASHES[self.game_hash]
         return storage
 
