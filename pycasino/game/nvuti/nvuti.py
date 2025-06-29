@@ -70,7 +70,7 @@ class Nvuti(AbstractGame):
 
     def _get_result_game(self) -> 'ResultGame':
         # Делаем сгенерированный хеш неактивным
-        self._hash.end_game()
+        self._hash.storage.end_game()
 
         multiplier_bet = round(100 / self.percent_win, 2)
 
