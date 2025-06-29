@@ -5,8 +5,8 @@ from pycasino.hash import Hash, Storage
 
 from pycasino.game.abc import AbstractGame
 from pycasino.game.result_game import ResultGame, TypeResultEnum
-from pycasino.game.nvuti.exceptions import NvutiPercentError
 
+from .exceptions import NvutiPercentError, NvutiInitializeError
 from .type_number import TypeNumberEnum
 
 
@@ -15,8 +15,8 @@ class Nvuti(AbstractGame):
             self,
             random_number: int,
             hash_game: str,
-            percent_win: int,
-            type_number: 'TypeNumberEnum'
+            percent_win: Optional[int],
+            type_number: Optional['TypeNumberEnum']
     ):
         super().__init__(hash_game=hash_game)
 
@@ -32,7 +32,11 @@ class Nvuti(AbstractGame):
         return percent_win
 
     @classmethod
-    def create_game(cls, percent_win: int, type_number: 'TypeNumberEnum') -> 'Storage':
+    def create_game(
+            cls,
+            percent_win: Optional[int] = None,
+            type_number: Optional['TypeNumberEnum'] = None
+    ) -> 'Storage[Nvuti]':
         random_number = randint(0, 999_999)
 
         data = [str(random_number)]
@@ -48,7 +52,14 @@ class Nvuti(AbstractGame):
         hash_game.storage.load_game(nvuti_game)
         return hash_game.storage
 
+    def update_data(self, *, type_number: Optional['TypeNumberEnum'] = None, percent_win: Optional[int]) -> None:
+        self.type_number = type_number
+        self.percent_win = percent_win
+
     def start_game(self, bet: int) -> 'ResultGame':
+        if not self.type_number or not self.percent_win:
+            raise NvutiInitializeError
+
         self.bet = bet
         return self._get_result_game()
 

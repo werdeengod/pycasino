@@ -18,7 +18,7 @@ class ClassicSlot(AbstractGame):
         self.bool_bonus = False
 
     @classmethod
-    def create_game(cls, settings_matrix: 'SettingsMatrix') -> 'Storage':
+    def create_game(cls, settings_matrix: 'SettingsMatrix') -> 'Storage[ClassicSlot]':
         matrix = SlotMatrix.create_matrix(settings_matrix=settings_matrix)
         list_game = [str(symbol) for field in matrix.fields for symbol in field]
         hash_game = Hash.create_hash(list_game)

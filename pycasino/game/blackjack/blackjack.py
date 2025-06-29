@@ -59,7 +59,7 @@ class Blackjack(AbstractGame):
             decks_count: int | None = None,
             dealer_emoji: str = '👨🏻',
             player_emoji: str = '👤'
-    ) -> 'Storage':
+    ) -> 'Storage[Blackjack]':
         decks_count = cls._DECKS_COUNT if not decks_count else decks_count
         deck = Deck(decks_count=decks_count)
 
