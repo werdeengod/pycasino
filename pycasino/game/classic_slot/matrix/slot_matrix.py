@@ -29,3 +29,17 @@ class SlotMatrix:
 
         return cls(fields, settings_matrix)
 
+    def __str__(self) -> str:
+        slots = ''
+
+        for field in self.fields:
+            for symbol in field:
+                slots += str(symbol)
+
+            slots += '\n'
+
+        return slots
+
+
+
+

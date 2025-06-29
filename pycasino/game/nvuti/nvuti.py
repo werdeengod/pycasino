@@ -1,51 +1,57 @@
+from typing import Optional
 from random import randint
 
-from pycasino.hash import HashGame
-from pycasino.game.abc import AbstractGame
+from pycasino.hash import Hash
 
+from pycasino.game.abc import AbstractGame
 from pycasino.game.result_game import ResultGame, TypeResultEnum
 from pycasino.game.nvuti.exceptions import NvutiPercentError
+
 from .type_number import TypeNumberEnum
 
 
 class Nvuti(AbstractGame):
-    def __init__(self, random_number: int, game_hash: str):
-        super().__init__()
+    def __init__(
+            self,
+            random_number: int,
+            hash_game: str,
+            percent_win: Optional[int] = None,
+            type_number: Optional['TypeNumberEnum'] = None
+    ):
+        super().__init__(hash_game=hash_game)
 
         self.random_number = random_number
-        self._game_hash = game_hash
+        self.percent_win = self._check_percent_win(percent_win)
+        self.type_number = type_number
 
-        self.percent_win = 0
-        self.type_number = None
-
-    @classmethod
-    def create_game(cls) -> 'HashGame':
-        random_number = randint(0, 999_999)
-
-        list_game = [str(random_number)]
-        hash_game = HashGame.create_hash(list_game=list_game)
-
-        nvuti_game = cls(
-            random_number=random_number,
-            game_hash=hash_game.game_hash
-        )
-
-        hash_game.load_game(nvuti_game)
-        return hash_game
-
-    def start_game(self, bet: int, percent_win: int, type_number: TypeNumberEnum) -> 'ResultGame':
+    @staticmethod
+    def _check_percent_win(percent_win: int):
         if percent_win < 1 or percent_win > 90:
             raise NvutiPercentError("1 < Percent win <= 90")
 
-        self.bet = bet
-        self.percent_win = percent_win
-        self.type_number = type_number
+        return percent_win
 
+    @classmethod
+    def create_game(cls) -> 'Hash':
+        random_number = randint(0, 999_999)
+
+        data = [str(random_number)]
+        hash_game = Hash.create_hash(data=data)
+
+        nvuti_game = cls(
+            random_number=random_number,
+            hash_game=str(hash_game)
+        )
+
+        hash_game.storage.load_game(nvuti_game)
+        return hash_game
+
+    def start_game(self) -> 'ResultGame':
         return self._get_result_game()
 
     def _get_result_game(self) -> 'ResultGame':
-        # Делаем сгенерированный хеш неактивным, чтобы игру можно было проверить после завершения
-        HashGame.find_hash(self._game_hash).end_game()
+        # Делаем сгенерированный хеш неактивным
+        self._hash.end_game()
 
         multiplier_bet = round(100 / self.percent_win, 2)
 

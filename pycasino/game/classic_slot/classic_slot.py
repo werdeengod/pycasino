@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING
 
 from pycasino.game.abc import AbstractGame
-from pycasino.hash import HashGame
+from pycasino.hash import Hash
 
 from pycasino.game.classic_slot.matrix import SlotMatrix, SettingsMatrix
 from pycasino.game.result_game import ResultGame, TypeResultEnum
@@ -11,26 +11,24 @@ if TYPE_CHECKING:
 
 
 class ClassicSlot(AbstractGame):
-    def __init__(self, matrix: SlotMatrix, game_hash: str):
-        super().__init__()
+    def __init__(self, matrix: SlotMatrix, hash_game: str):
+        super().__init__(hash_game=hash_game)
 
         self.matrix = matrix
-        self._game_hash = game_hash
-
         self.bool_bonus = False
 
     @classmethod
-    def create_game(cls, settings_matrix: 'SettingsMatrix') -> 'HashGame':
+    def create_game(cls, settings_matrix: 'SettingsMatrix') -> 'Hash':
         matrix = SlotMatrix.create_matrix(settings_matrix=settings_matrix)
         list_game = [str(symbol) for field in matrix.fields for symbol in field]
-        hash_game = HashGame.create_hash(list_game)
+        hash_game = Hash.create_hash(list_game)
 
         classic_slot = cls(
             matrix=matrix,
-            game_hash=hash_game.game_hash
+            hash_game=str(hash_game)
         )
 
-        hash_game.load_game(game=classic_slot)
+        hash_game.storage.load_game(game=classic_slot)
         return hash_game
 
     def start_game(self, bet: int) -> 'ResultGame':
@@ -42,7 +40,7 @@ class ClassicSlot(AbstractGame):
 
     def _get_result_game(self, winning_symbols: list['Symbol']):
         # Делаем сгенерированный хеш неактивным, чтобы игру можно было проверить после завершения
-        HashGame.find_hash(self._game_hash).end_game()
+        self._hash.storage.end_game()
 
         def calculate_winning_bet():
             winning_bet = 0

@@ -1,5 +1,5 @@
 from pycasino.game.abc import AbstractGame
-from pycasino.hash import HashGame
+from pycasino.hash import Hash
 
 from pycasino.game.blackjack.cards import Deck, Hand
 from pycasino.game.result_game import ResultGame, TypeResultEnum
@@ -14,16 +14,15 @@ class Blackjack(AbstractGame):
             self,
             *,
             deck: Deck,
-            game_hash: str,
+            hash_game: str,
             dealer_emoji: str = '👨🏻',
             player_emoji: str = '👤',
             player_hand: Hand | list[Hand] | None = None,
             dealer_hand: Hand | None = None
     ):
-        super().__init__()
+        super().__init__(hash_game=hash_game)
 
         self.deck = deck
-        self._game_hash = game_hash
 
         self.player_hand = player_hand
         self.dealer_hand = dealer_hand
@@ -60,21 +59,21 @@ class Blackjack(AbstractGame):
             decks_count: int | None = None,
             dealer_emoji: str = '👨🏻',
             player_emoji: str = '👤'
-    ) -> 'HashGame':
+    ) -> 'Hash':
         decks_count = cls._DECKS_COUNT if not decks_count else decks_count
         deck = Deck(decks_count=decks_count)
 
-        list_game = [str(card) for card in deck.cards]
-        hash_game = HashGame.create_hash(list_game)
+        data = [str(card) for card in deck.cards]
+        hash_game = Hash.create_hash(data)
 
         blackjack = cls(
             deck=deck,
-            game_hash=hash_game.game_hash,
+            hash_game=str(hash_game),
             dealer_emoji=dealer_emoji,
             player_emoji=player_emoji
         )
 
-        hash_game.load_game(game=blackjack)
+        hash_game.storage.load_game(game=blackjack)
         return hash_game
 
     def start_game(self, bet: int) -> list['ResultGame'] | bool | None:
@@ -89,7 +88,7 @@ class Blackjack(AbstractGame):
 
         if len(player_cards) <= 1 or len(dealer_cards) <= 1:
             # Делаем сгенерированный хеш неактивным, чтобы игру можно было проверить после завершения
-            HashGame.find_hash(self._game_hash).end_game()
+            self._hash.storage.end_game()
             return False
 
         self.player_hand = Hand(hand=player_cards, emoji=self._player_emoji)

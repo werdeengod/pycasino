@@ -1,1 +1,2 @@
-from .hash_game import HashGame
+from .hash import Hash
+from .storage import Storage
