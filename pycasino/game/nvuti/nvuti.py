@@ -52,7 +52,7 @@ class Nvuti(AbstractGame):
         hash_game.storage.load_game(nvuti_game)
         return hash_game.storage
 
-    def update_data(
+    def update_game_data(
             self,
             *,
             type_number: Optional['TypeNumberEnum'] = None,

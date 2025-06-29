@@ -13,13 +13,16 @@ class AbstractGame(ABC):
         self._hash = Hash(hash_game)
         self.bet = 0
 
+    def update_bet(self, bet: int) -> None:
+        self.bet = bet
+
     @classmethod
     @abstractmethod
     def create_game(cls, **kwargs: Any) -> 'Storage':
         pass
 
     @abstractmethod
-    def start_game(self, **kwargs: Any) -> Union['ResultGame', list['ResultGame']]:
+    def start_game(self, bet: int) -> Union['ResultGame', list['ResultGame'], Any]:
         pass
 
     @abstractmethod
