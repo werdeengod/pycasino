@@ -25,8 +25,8 @@ class Nvuti(AbstractGame):
         self.type_number = type_number
 
     @staticmethod
-    def _check_percent_win(percent_win: int):
-        if percent_win < 1 or percent_win > 90:
+    def _check_percent_win(percent_win: Optional[int]):
+        if percent_win and (percent_win < 1 or percent_win > 90):
             raise NvutiPercentError("1 < Percent win <= 90")
 
         return percent_win
@@ -52,7 +52,12 @@ class Nvuti(AbstractGame):
         hash_game.storage.load_game(nvuti_game)
         return hash_game.storage
 
-    def update_data(self, *, type_number: Optional['TypeNumberEnum'] = None, percent_win: Optional[int]) -> None:
+    def update_data(
+            self,
+            *,
+            type_number: Optional['TypeNumberEnum'] = None,
+            percent_win: Optional[int] = None
+    ) -> None:
         self.type_number = type_number
         self.percent_win = percent_win
 
