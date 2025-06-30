@@ -2,18 +2,18 @@ from typing import TypeVar, Generic
 import uuid
 import hashlib
 
-from .storage import Storage
+from .game_state import GameState
 
 
 T = TypeVar('T')
 
 
 class Hash(Generic[T]):
-    _HASHES: dict[str, 'Storage'] = {}
+    _HASHES: dict[str, 'GameState'] = {}
     FORMAT_CODE: str = 'UTF-8'
 
-    def __init__(self, game_hash: str):
-        self.game_hash = game_hash
+    def __init__(self, hash_game: str):
+        self.hash_game = hash_game
 
     @classmethod
     def create_hash(cls, data: list[str]) -> 'Hash':
@@ -24,29 +24,28 @@ class Hash(Generic[T]):
         get_hash = md5_hash.hexdigest()
         hash_game = cls(get_hash)
 
-        cls._HASHES[get_hash] = Storage(
-            byte_string=byte_string,
-            hash_game=hash_game
+        cls._HASHES[get_hash] = GameState(
+            byte_string=byte_string
         )
 
         return hash_game
 
     @classmethod
-    def find_hash(cls, game_hash: str) -> 'Hash':
-        hash_game = cls._HASHES.get(game_hash)
+    def find_hash(cls, hash_game: str) -> 'Hash':
+        hash_game = cls._HASHES.get(hash_game)
         if not hash_game:
             return
 
-        return cls(game_hash)
+        return cls(hash_game)
 
     @property
-    def storage(self) -> 'Storage[T]':
-        storage = self._HASHES[self.game_hash]
-        return storage
+    def state(self) -> 'GameState[T]':
+        state = self._HASHES[self.hash_game]
+        return state
 
     def delete_hash(self) -> None:
-        if self._HASHES.get(self.game_hash):
-            del self._HASHES[self.game_hash]
+        if self._HASHES.get(self.hash_game):
+            del self._HASHES[self.hash_game]
 
     def __str__(self) -> str:
-        return self.game_hash
+        return self.hash_game

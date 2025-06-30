@@ -1,9 +1,8 @@
 from pycasino.game.abc import AbstractGame
-from pycasino.hash import Hash, Storage
+from pycasino.game.types import ResultGame, TypeResultEnum
+from pycasino.core import Hash, GameState
 
-from pycasino.game.blackjack.cards import Deck, Hand
-from pycasino.game.result_game import ResultGame, TypeResultEnum
-
+from .cards import Deck, Hand
 from .exceptions import BlackjackError
 
 
@@ -14,13 +13,13 @@ class Blackjack(AbstractGame):
             self,
             *,
             deck: Deck,
-            hash_game: str,
+            state: 'GameState',
             dealer_emoji: str = '👨🏻',
             player_emoji: str = '👤',
             player_hand: Hand | list[Hand] | None = None,
             dealer_hand: Hand | None = None
     ):
-        super().__init__(hash_game=hash_game)
+        super().__init__(state=state)
 
         self.deck = deck
 
@@ -59,22 +58,23 @@ class Blackjack(AbstractGame):
             decks_count: int | None = None,
             dealer_emoji: str = '👨🏻',
             player_emoji: str = '👤'
-    ) -> 'Storage[Blackjack]':
+    ) -> 'GameState[Blackjack]':
         decks_count = cls._DECKS_COUNT if not decks_count else decks_count
         deck = Deck(decks_count=decks_count)
 
         data = [str(card) for card in deck.cards]
         hash_game = Hash.create_hash(data)
+        state = hash_game.state
 
         blackjack = cls(
             deck=deck,
-            hash_game=str(hash_game),
+            state=state,
             dealer_emoji=dealer_emoji,
             player_emoji=player_emoji
         )
 
-        hash_game.storage.load_game(game=blackjack)
-        return hash_game.storage
+        state.load_game(game=blackjack)
+        return state
 
     def start_game(self, bet: int) -> list['ResultGame'] | bool | None:
         # Чистим временные переменные одной игры
@@ -88,7 +88,7 @@ class Blackjack(AbstractGame):
 
         if len(player_cards) <= 1 or len(dealer_cards) <= 1:
             # Делаем сгенерированный хеш неактивным, чтобы игру можно было проверить после завершения
-            self._hash.storage.end_game()
+            self.state.end_game()
             return False
 
         self.player_hand = Hand(hand=player_cards, emoji=self._player_emoji)

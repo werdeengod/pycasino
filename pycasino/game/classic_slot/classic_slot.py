@@ -1,35 +1,37 @@
 from typing import TYPE_CHECKING
 
 from pycasino.game.abc import AbstractGame
-from pycasino.hash import Hash, Storage
+from pycasino.core import Hash, GameState
+from pycasino.game.types import ResultGame, TypeResultEnum
 
-from pycasino.game.classic_slot.matrix import SlotMatrix, SettingsMatrix
-from pycasino.game.result_game import ResultGame, TypeResultEnum
+from .matrix import SlotMatrix, SettingsMatrix
 
 if TYPE_CHECKING:
-    from pycasino.game.classic_slot.symbols import Symbol
+    from .symbols import Symbol
 
 
 class ClassicSlot(AbstractGame):
-    def __init__(self, matrix: SlotMatrix, hash_game: str):
-        super().__init__(hash_game=hash_game)
+    def __init__(self, matrix: SlotMatrix, state: 'GameState[ClassicSlot]'):
+        super().__init__(state=state)
 
         self.matrix = matrix
         self.bool_bonus = False
 
     @classmethod
-    def create_game(cls, settings_matrix: 'SettingsMatrix') -> 'Storage[ClassicSlot]':
+    def create_game(cls, settings_matrix: 'SettingsMatrix') -> 'GameState[ClassicSlot]':
         matrix = SlotMatrix.create_matrix(settings_matrix=settings_matrix)
-        list_game = [str(symbol) for field in matrix.fields for symbol in field]
-        hash_game = Hash.create_hash(list_game)
+
+        data = [str(symbol) for field in matrix.fields for symbol in field]
+        hash_game = Hash.create_hash(data)
+        state = hash_game.state
 
         classic_slot = cls(
             matrix=matrix,
-            hash_game=str(hash_game)
+            state=state
         )
 
-        hash_game.storage.load_game(game=classic_slot)
-        return hash_game.storage
+        state.load_game(classic_slot)
+        return state
 
     def start_game(self, bet: int) -> 'ResultGame':
         self.bet = bet
@@ -40,7 +42,7 @@ class ClassicSlot(AbstractGame):
 
     def _get_result_game(self, winning_symbols: list['Symbol']):
         # Делаем сгенерированный хеш неактивным, чтобы игру можно было проверить после завершения
-        self._hash.storage.end_game()
+        self.state.end_game()
 
         def calculate_winning_bet():
             winning_bet = 0
