@@ -10,8 +10,6 @@ if TYPE_CHECKING:
 class AbstractGame(ABC):
     def __init__(self, hash_string: str):
         self._hash_string = hash_string
-
-        self.state = StateStore(hash_string).state
         self.state.load_game(self)
 
         self.bet = 0
@@ -19,9 +17,13 @@ class AbstractGame(ABC):
     def update_bet(self, bet: int) -> None:
         self.bet = bet
 
+    @property
+    def state(self) -> 'State':
+        return StateStore(self._hash_string).state
+
     @classmethod
     @abstractmethod
-    def create_game(cls, **kwargs: Any) -> 'State':
+    def create_game(cls, **kwargs: Any) -> 'AbstractGame':
         pass
 
     @abstractmethod
