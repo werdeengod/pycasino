@@ -1,25 +1,25 @@
 from pycasino.game.abc import AbstractGame
 from pycasino.game.types import ResultGame, TypeResultEnum
-from pycasino.core import Hash, GameState
+from pycasino.core import State, StateStore, Hash, HashAlgorythmEnum
 
 from .cards import Deck, Hand
 from .exceptions import BlackjackError
 
 
 class Blackjack(AbstractGame):
-    _DECKS_COUNT = 5
+    _DEFAULT_DECKS_COUNT = 5
 
     def __init__(
             self,
             *,
             deck: Deck,
-            state: 'GameState',
+            hash_string: str,
             dealer_emoji: str = '👨🏻',
             player_emoji: str = '👤',
             player_hand: Hand | list[Hand] | None = None,
             dealer_hand: Hand | None = None
     ):
-        super().__init__(state=state)
+        super().__init__(hash_string=hash_string)
 
         self.deck = deck
 
@@ -29,6 +29,7 @@ class Blackjack(AbstractGame):
         self._dealer_emoji = dealer_emoji
         self._player_emoji = player_emoji
 
+        # Полная ставка игрока за 1 раздачу
         self.total_bet = 0
 
         # Отслеживание актуальной руки в split
@@ -47,6 +48,7 @@ class Blackjack(AbstractGame):
     def _clear(self):
         self._actual_hand_index = 0
         self._end_split_hands = []
+        self.total_bet = 0
 
     @property
     def actual_hand_index(self):
@@ -58,23 +60,19 @@ class Blackjack(AbstractGame):
             decks_count: int | None = None,
             dealer_emoji: str = '👨🏻',
             player_emoji: str = '👤'
-    ) -> 'GameState[Blackjack]':
-        decks_count = cls._DECKS_COUNT if not decks_count else decks_count
+    ) -> 'Blackjack':
+        decks_count = cls._DEFAULT_DECKS_COUNT if not decks_count else decks_count
         deck = Deck(decks_count=decks_count)
 
-        data = [str(card) for card in deck.cards]
-        hash_game = Hash.create_hash(data)
-        state = hash_game.state
+        hash_response = Hash(str(deck.cards), algorythm=HashAlgorythmEnum.MD5).create()
+        StateStore.create(hash_response)
 
-        blackjack = cls(
+        return cls(
             deck=deck,
-            state=state,
+            hash_string=hash_response.hash_string,
             dealer_emoji=dealer_emoji,
             player_emoji=player_emoji
         )
-
-        state.load_game(game=blackjack)
-        return state
 
     def start_game(self, bet: int) -> list['ResultGame'] | bool | None:
         # Чистим временные переменные одной игры
@@ -88,8 +86,7 @@ class Blackjack(AbstractGame):
 
         if len(player_cards) <= 1 or len(dealer_cards) <= 1:
             # Делаем сгенерированный хеш неактивным, чтобы игру можно было проверить после завершения
-            self.state.end_game()
-            return False
+            return self.state.end_game()
 
         self.player_hand = Hand(hand=player_cards, emoji=self._player_emoji)
         self.dealer_hand = Hand(

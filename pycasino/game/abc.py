@@ -1,15 +1,19 @@
 from typing import TYPE_CHECKING, Any, Union
 from abc import ABC, abstractmethod
 
-from pycasino.core import GameState
+from pycasino.core import State, StateStore
 
 if TYPE_CHECKING:
     from pycasino.game.types import ResultGame
 
 
 class AbstractGame(ABC):
-    def __init__(self, state: 'GameState'):
-        self.state = state
+    def __init__(self, hash_string: str):
+        self._hash_string = hash_string
+
+        self.state = StateStore(hash_string).state
+        self.state.load_game(self)
+
         self.bet = 0
 
     def update_bet(self, bet: int) -> None:
@@ -17,7 +21,7 @@ class AbstractGame(ABC):
 
     @classmethod
     @abstractmethod
-    def create_game(cls, **kwargs: Any) -> 'GameState':
+    def create_game(cls, **kwargs: Any) -> 'State':
         pass
 
     @abstractmethod

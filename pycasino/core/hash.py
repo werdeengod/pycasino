@@ -1,51 +1,38 @@
-from typing import TypeVar, Generic
+from dataclasses import dataclass
+from enum import StrEnum
 import uuid
 import hashlib
 
-from .game_state import GameState
+
+class HashAlgorythmEnum(StrEnum):
+    MD5 = 'md5'
 
 
-T = TypeVar('T')
+@dataclass
+class HashResponse:
+    hash_string: str
+    byte_string: bytes
 
 
-class Hash(Generic[T]):
-    _HASHES: dict[str, 'GameState'] = {}
+class Hash:
     FORMAT_CODE: str = 'UTF-8'
 
-    def __init__(self, hash_game: str):
-        self.hash_game = hash_game
+    def __init__(self, data: list[str], *, algorythm: 'HashAlgorythmEnum'):
+        self.data = data
+        self.algorythm = algorythm
 
-    @classmethod
-    def create_hash(cls, data: list[str]) -> 'Hash':
-        salt = uuid.uuid4().hex.encode(cls.FORMAT_CODE)
-        byte_string = ','.join(data).encode(cls.FORMAT_CODE) + '_'.encode(cls.FORMAT_CODE) + salt
+    def create(self) -> 'HashResponse':
+        salt = uuid.uuid4().hex.encode(self.FORMAT_CODE)
 
-        md5_hash = hashlib.md5(byte_string)
-        get_hash = md5_hash.hexdigest()
-        hash_game = cls(get_hash)
+        byte_string = ','.join(self.data).encode(self.FORMAT_CODE) + '_'.encode(self.FORMAT_CODE) + salt
+        hash_string = getattr(self, f'_{self.algorythm.value}')(byte_string)
 
-        cls._HASHES[get_hash] = GameState(
+        return HashResponse(
+            hash_string=hash_string,
             byte_string=byte_string
         )
 
-        return hash_game
-
-    @classmethod
-    def find_hash(cls, hash_game: str) -> 'Hash':
-        hash_game = cls._HASHES.get(hash_game)
-        if not hash_game:
-            return
-
-        return cls(hash_game)
-
-    @property
-    def state(self) -> 'GameState[T]':
-        state = self._HASHES[self.hash_game]
-        return state
-
-    def delete_hash(self) -> None:
-        if self._HASHES.get(self.hash_game):
-            del self._HASHES[self.hash_game]
-
-    def __str__(self) -> str:
-        return self.hash_game
+    @staticmethod
+    def _md5(byte_string: bytes) -> str:
+        md5_hash = hashlib.md5(byte_string)
+        return md5_hash.hexdigest()

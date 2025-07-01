@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING
 
 from pycasino.game.abc import AbstractGame
-from pycasino.core import Hash, GameState
+from pycasino.core import Hash, StateStore, HashAlgorythmEnum
 from pycasino.game.types import ResultGame, TypeResultEnum
 
 from .matrix import SlotMatrix, SettingsMatrix
@@ -11,27 +11,23 @@ if TYPE_CHECKING:
 
 
 class ClassicSlot(AbstractGame):
-    def __init__(self, matrix: SlotMatrix, state: 'GameState[ClassicSlot]'):
-        super().__init__(state=state)
+    def __init__(self, matrix: SlotMatrix, hash_string: str):
+        super().__init__(hash_string=hash_string)
 
         self.matrix = matrix
         self.bool_bonus = False
 
     @classmethod
-    def create_game(cls, settings_matrix: 'SettingsMatrix') -> 'GameState[ClassicSlot]':
+    def create_game(cls, settings_matrix: 'SettingsMatrix') -> 'ClassicSlot':
         matrix = SlotMatrix.create_matrix(settings_matrix=settings_matrix)
 
         data = [str(symbol) for field in matrix.fields for symbol in field]
-        hash_game = Hash.create_hash(data)
-        state = hash_game.state
+        hash_response = Hash(data, algorythm=HashAlgorythmEnum.MD5).create()
 
-        classic_slot = cls(
+        return cls(
             matrix=matrix,
-            state=state
+            hash_string=hash_response.hash_string
         )
-
-        state.load_game(classic_slot)
-        return state
 
     def start_game(self, bet: int) -> 'ResultGame':
         self.bet = bet

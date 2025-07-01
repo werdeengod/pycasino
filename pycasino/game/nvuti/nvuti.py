@@ -1,7 +1,7 @@
 from typing import Optional
 from random import randint
 
-from pycasino.core import Hash, GameState
+from pycasino.core import Hash, StateStore, HashAlgorythmEnum
 from pycasino.game.abc import AbstractGame
 from pycasino.game.types import ResultGame, TypeResultEnum
 
@@ -13,11 +13,11 @@ class Nvuti(AbstractGame):
     def __init__(
             self,
             random_number: int,
-            state: 'GameState',
+            hash_string: str,
             percent_win: Optional[int],
             type_number: Optional['TypeNumberEnum']
     ):
-        super().__init__(state=state)
+        super().__init__(hash_string=hash_string)
 
         self.random_number = random_number
         self.percent_win = self._check_percent_win(percent_win)
@@ -35,22 +35,18 @@ class Nvuti(AbstractGame):
             cls,
             percent_win: Optional[int] = None,
             type_number: Optional['TypeNumberEnum'] = None
-    ) -> 'GameState[Nvuti]':
+    ) -> 'Nvuti':
         random_number = randint(0, 999_999)
 
-        data = [str(random_number)]
-        hash_game = Hash.create_hash(data=data)
-        state = hash_game.state
+        hash_response = Hash([str(random_number)], algorythm=HashAlgorythmEnum.MD5).create()
+        StateStore.create(hash_response)
 
-        nvuti_game = cls(
+        return cls(
             random_number=random_number,
-            state=state,
+            hash_string=hash_response.hash_string,
             percent_win=percent_win,
             type_number=type_number
         )
-
-        state.load_game(nvuti_game)
-        return state
 
     def update_game_data(
             self,

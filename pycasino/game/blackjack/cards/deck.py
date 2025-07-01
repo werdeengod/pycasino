@@ -36,5 +36,8 @@ class Deck:
     def deal_hand(self) -> list:
         return [self.deal(), self.deal()]
 
-    def __int__(self):
+    def __int__(self) -> int:
         return len(self.cards)
+
+    def __str__(self) -> str:
+        return [str(card) for card in self.cards]
