@@ -64,7 +64,8 @@ class Blackjack(AbstractGame):
         decks_count = cls._DEFAULT_DECKS_COUNT if not decks_count else decks_count
         deck = Deck(decks_count=decks_count)
 
-        hash_response = Hash(str(deck.cards), algorythm=HashAlgorythmEnum.MD5).create()
+        data = [str(card) for card in deck.cards]
+        hash_response = Hash(data, algorythm=HashAlgorythmEnum.MD5).create()
         StateStore.create(hash_response)
 
         return cls(

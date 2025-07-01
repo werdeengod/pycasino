@@ -1,4 +1,5 @@
 from typing import Optional, TypeVar, Generic
+from .hash import Hash
 
 
 class GameIsNotFinished(Exception):
@@ -24,7 +25,7 @@ class State(Generic[T]):
         if self.status is True:
             raise GameIsNotFinished
 
-        return self._byte_string.decode('UTF-8')
+        return self._byte_string.decode(Hash.FORMAT_CODE)
 
     def load_game(self, game: T) -> None:
         if not self.game:

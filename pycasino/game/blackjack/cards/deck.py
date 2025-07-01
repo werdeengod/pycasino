@@ -38,6 +38,3 @@ class Deck:
 
     def __int__(self) -> int:
         return len(self.cards)
-
-    def __str__(self) -> str:
-        return [str(card) for card in self.cards]
