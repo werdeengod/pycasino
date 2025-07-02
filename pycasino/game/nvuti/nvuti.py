@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, Any
 from random import randint
 from enum import IntEnum
 

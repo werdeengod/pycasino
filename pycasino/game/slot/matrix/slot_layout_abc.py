@@ -1,8 +1,8 @@
 from abc import ABC, abstractmethod
-from pycasino.game.classic_slot.symbols import Reel
+from pycasino.game.slot.symbols import Reel
 
 
-class SettingsMatrix(ABC):
+class SlotLayoutABC(ABC):
     ROWS: int
     COLUMNS: int
 
@@ -10,7 +10,7 @@ class SettingsMatrix(ABC):
         return f"{self.ROWS}:{self.COLUMNS}"
 
     @abstractmethod
-    def payline(self) -> tuple:
+    def pay_lines(self) -> tuple:
         pass
 
     @abstractmethod

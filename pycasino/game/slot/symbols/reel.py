@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING
 import random
 
-from pycasino.game.classic_slot.exceptions import ReelError
+from pycasino.game.slot.exceptions import ReelError
 
 if TYPE_CHECKING:
     from .symbol import Symbol

@@ -26,11 +26,7 @@ class AbstractGame(ABC):
 
     @classmethod
     @abstractmethod
-    def create_game(
-            cls,
-            hash_algorythm: 'HashAlgorythmEnum',
-            **kwargs: Any
-    ) -> 'AbstractGame':
+    def create_game(cls, **kwargs: Any) -> 'AbstractGame':
         pass
 
     @abstractmethod
