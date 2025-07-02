@@ -9,7 +9,7 @@ from pycasino.game.types import ResultGame, TypeResultEnum
 from .exceptions import NvutiPercentError, NvutiInitializeError
 
 
-class TypeNumberEnum(IntEnum):
+class NvutiTypeNumberEnum(IntEnum):
     LOW = 1
     HIGH = 2
 
@@ -20,7 +20,7 @@ class Nvuti(AbstractGame):
             random_number: int,
             hash_string: str,
             percent_win: Optional[int],
-            type_number: Optional['TypeNumberEnum']
+            type_number: Optional['NvutiTypeNumberEnum']
     ):
         super().__init__(hash_string=hash_string)
 
@@ -39,11 +39,13 @@ class Nvuti(AbstractGame):
     def create_game(
             cls,
             percent_win: Optional[int] = None,
-            type_number: Optional['TypeNumberEnum'] = None
+            type_number: Optional['NvutiTypeNumberEnum'] = None,
+            *,
+            hash_algorythm: Optional['HashAlgorythmEnum'] = HashAlgorythmEnum.MD5
     ) -> 'Nvuti':
         random_number = randint(0, 999_999)
 
-        hash_response = Hash([str(random_number)], algorythm=HashAlgorythmEnum.MD5).create()
+        hash_response = Hash([str(random_number)], algorythm=hash_algorythm).create()
         StateStore.create(hash_response)
 
         return cls(
@@ -56,7 +58,7 @@ class Nvuti(AbstractGame):
     def update_game_data(
             self,
             *,
-            type_number: Optional['TypeNumberEnum'] = None,
+            type_number: Optional['NvutiTypeNumberEnum'] = None,
             percent_win: Optional[int] = None
     ) -> None:
         self.type_number = type_number

@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING, Any, Union
 from abc import ABC, abstractmethod
 
-from pycasino.core import State, StateStore
+from pycasino.core import StateStore, HashAlgorythmEnum, State
 
 if TYPE_CHECKING:
     from pycasino.game.types import ResultGame
@@ -10,7 +10,10 @@ if TYPE_CHECKING:
 class AbstractGame(ABC):
     def __init__(self, hash_string: str):
         self._hash_string = hash_string
-        self.state.load_game(self)
+
+        # Загрузка игры при инициализации в созданный state определенного хеша
+        self._state = StateStore(self._hash_string).state
+        self._state.load_game(self)
 
         self.bet = 0
 
@@ -19,11 +22,15 @@ class AbstractGame(ABC):
 
     @property
     def state(self) -> 'State':
-        return StateStore(self._hash_string).state
+        return self._state
 
     @classmethod
     @abstractmethod
-    def create_game(cls, **kwargs: Any) -> 'AbstractGame':
+    def create_game(
+            cls,
+            hash_algorythm: 'HashAlgorythmEnum',
+            **kwargs: Any
+    ) -> 'AbstractGame':
         pass
 
     @abstractmethod

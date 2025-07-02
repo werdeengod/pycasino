@@ -1,6 +1,8 @@
+from typing import Optional
+
 from pycasino.game.abc import AbstractGame
 from pycasino.game.types import ResultGame, TypeResultEnum
-from pycasino.core import State, StateStore, Hash, HashAlgorythmEnum
+from pycasino.core import StateStore, Hash, HashAlgorythmEnum
 
 from .cards import Deck, Hand
 from .exceptions import BlackjackError
@@ -57,15 +59,17 @@ class Blackjack(AbstractGame):
     @classmethod
     def create_game(
             cls,
-            decks_count: int | None = None,
-            dealer_emoji: str = '👨🏻',
-            player_emoji: str = '👤'
+            decks_count: Optional[int] = None,
+            dealer_emoji: Optional[str] = '👨🏻',
+            player_emoji: Optional[str] = '👤',
+            *,
+            hash_algorythm: Optional['HashAlgorythmEnum'] = HashAlgorythmEnum.MD5
     ) -> 'Blackjack':
         decks_count = cls._DEFAULT_DECKS_COUNT if not decks_count else decks_count
         deck = Deck(decks_count=decks_count)
 
         data = [str(card) for card in deck.cards]
-        hash_response = Hash(data, algorythm=HashAlgorythmEnum.MD5).create()
+        hash_response = Hash(data, algorythm=hash_algorythm).create()
         StateStore.create(hash_response)
 
         return cls(

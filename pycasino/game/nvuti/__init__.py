@@ -1,1 +1,1 @@
-from .nvuti import Nvuti, TypeNumberEnum
+from .nvuti import Nvuti, NvutiTypeNumberEnum

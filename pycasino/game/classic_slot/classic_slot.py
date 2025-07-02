@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 from pycasino.game.abc import AbstractGame
 from pycasino.core import Hash, StateStore, HashAlgorythmEnum
@@ -18,11 +18,17 @@ class ClassicSlot(AbstractGame):
         self.bool_bonus = False
 
     @classmethod
-    def create_game(cls, settings_matrix: 'SettingsMatrix') -> 'ClassicSlot':
+    def create_game(
+            cls,
+            settings_matrix: 'SettingsMatrix',
+            *,
+            hash_algorythm: Optional['HashAlgorythmEnum'] = HashAlgorythmEnum.MD5
+    ) -> 'ClassicSlot':
         matrix = SlotMatrix.create_matrix(settings_matrix=settings_matrix)
 
         data = [str(symbol) for field in matrix.fields for symbol in field]
-        hash_response = Hash(data, algorythm=HashAlgorythmEnum.MD5).create()
+        hash_response = Hash(data, algorythm=hash_algorythm).create()
+        StateStore.create(hash_response)
 
         return cls(
             matrix=matrix,

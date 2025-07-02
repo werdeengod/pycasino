@@ -6,6 +6,8 @@ import hashlib
 
 class HashAlgorythmEnum(StrEnum):
     MD5 = 'md5'
+    SHA256 = 'sha256'
+    SHA1 = 'sha1'
 
 
 @dataclass
@@ -36,3 +38,13 @@ class Hash:
     def _md5(byte_string: bytes) -> str:
         md5_hash = hashlib.md5(byte_string)
         return md5_hash.hexdigest()
+
+    @staticmethod
+    def _sha256(byte_string: bytes) -> str:
+        sha265 = hashlib.sha256(byte_string)
+        return sha265.hexdigest()
+
+    @staticmethod
+    def _sha1(byte_string: bytes) -> str:
+        sha265 = hashlib.sha1(byte_string)
+        return sha265.hexdigest()
