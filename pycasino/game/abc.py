@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING, Any, Union
 from abc import ABC, abstractmethod
 
-from pycasino.core import StateStore, HashAlgorythmEnum, State
+from pycasino.state import StateStore, State
 
 if TYPE_CHECKING:
     from pycasino.game.types import ResultGame

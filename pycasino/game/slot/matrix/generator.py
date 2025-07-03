@@ -1,5 +1,7 @@
 from typing import TYPE_CHECKING
 
+from pycasino.game.slot.exceptions import InfinityError
+
 if TYPE_CHECKING:
     from pycasino.game.slot.matrix import SlotLayoutABC
 
@@ -20,8 +22,14 @@ class SlotGenerator:
             for x in range(layout.COLUMNS):
                 symbol = reel.spin()
                 if symbol.bonus is True and symbol in field:
+                    attempt = 3
+
                     while symbol.bonus is True:
+                        if attempt == 0:
+                            raise InfinityError("Bonus symbol has big chance")
+
                         symbol = reel.spin()
+                        attempt -= 1
 
                 field.append(symbol)
 

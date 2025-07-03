@@ -10,7 +10,7 @@ class SlotLayoutABC(ABC):
         return f"{self.ROWS}:{self.COLUMNS}"
 
     @abstractmethod
-    def pay_lines(self) -> tuple:
+    def pay_lines(self) -> tuple[list[tuple, ...], ...]:
         pass
 
     @abstractmethod
