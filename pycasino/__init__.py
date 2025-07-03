@@ -1,1 +1,1 @@
-from pycasino.game import Blackjack, Slot, Nvuti
+from .game import Blackjack, Slot, Nvuti, NvutiTypeNumberEnum

@@ -1,8 +1,8 @@
-from typing import Optional
+from typing import Optional, Type
 
 from pycasino.game.abc import AbstractGame
 from pycasino.game.types import ResultGame, TypeResultEnum
-from pycasino.hash import Hash, HashAlgorythmEnum
+from pycasino.hash import HashMD5Generator, HashGeneratorABC
 from pycasino.state import StateStore
 
 from .cards import Deck, Hand
@@ -63,14 +63,16 @@ class Blackjack(AbstractGame):
             decks_count: Optional[int] = None,
             dealer_emoji: Optional[str] = '👨🏻',
             player_emoji: Optional[str] = '👤',
-            *,
-            hash_algorythm: Optional['HashAlgorythmEnum'] = HashAlgorythmEnum.MD5
+            hash_generator: Optional[Type['HashGeneratorABC']] = None
     ) -> 'Blackjack':
+        if not hash_generator:
+            hash_generator = HashMD5Generator
+
         decks_count = cls._DEFAULT_DECKS_COUNT if not decks_count else decks_count
         deck = Deck(decks_count=decks_count)
-
         data = [str(card) for card in deck.cards]
-        hash_response = Hash(data, algorythm=hash_algorythm).create()
+
+        hash_response = hash_generator(data).create()
         StateStore.create(hash_response)
 
         return cls(

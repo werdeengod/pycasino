@@ -1,7 +1,7 @@
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, Optional, Type
 from itertools import chain
 
-from pycasino.hash import Hash, HashAlgorythmEnum
+from pycasino.hash import HashGeneratorABC, HashMD5Generator
 from pycasino.state import StateStore
 from pycasino.game.abc import AbstractGame
 from pycasino.game.types import ResultGame, TypeResultEnum
@@ -21,13 +21,15 @@ class Slot(AbstractGame):
     def create_game(
             cls,
             layout: 'SlotLayoutABC',
-            *,
-            hash_algorythm: Optional['HashAlgorythmEnum'] = HashAlgorythmEnum.MD5
+            hash_generator: Optional[Type['HashGeneratorABC']] = None
     ) -> 'Slot':
-        matrix = SlotGenerator.create_matrix(layout=layout)
+        if not hash_generator:
+            hash_generator = HashMD5Generator
 
+        matrix = SlotGenerator.create_matrix(layout=layout)
         data = [str(symbol) for field in matrix.fields for symbol in field]
-        hash_response = Hash(data, algorythm=hash_algorythm).create()
+
+        hash_response = hash_generator(data).create()
         StateStore.create(hash_response)
 
         return cls(

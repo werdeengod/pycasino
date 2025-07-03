@@ -1,12 +1,18 @@
-from typing import Optional
+from typing import Optional, Type
 from random import randint
+from enum import IntEnum
 
-from pycasino.hash import Hash, HashAlgorythmEnum
+from pycasino.hash import HashGeneratorABC, HashMD5Generator
 from pycasino.state import StateStore
 from pycasino.game.abc import AbstractGame
-from pycasino.game.types import ResultGame, TypeResultEnum, NvutiTypeNumberEnum
+from pycasino.game.types import ResultGame, TypeResultEnum
 
 from .exceptions import NvutiPercentError, NvutiInitializeError
+
+
+class NvutiTypeNumberEnum(IntEnum):
+    LOW = 1
+    HIGH = 2
 
 
 class Nvuti(AbstractGame):
@@ -35,12 +41,14 @@ class Nvuti(AbstractGame):
             cls,
             percent_win: Optional[int] = None,
             type_number: Optional['NvutiTypeNumberEnum'] = None,
-            *,
-            hash_algorythm: Optional['HashAlgorythmEnum'] = HashAlgorythmEnum.MD5
+            hash_generator: Optional[Type['HashGeneratorABC']] = None
     ) -> 'Nvuti':
+        if not hash_generator:
+            hash_generator = HashMD5Generator
+
         random_number = randint(0, 999_999)
 
-        hash_response = Hash([str(random_number)], algorythm=hash_algorythm).create()
+        hash_response = hash_generator([str(random_number)]).create()
         StateStore.create(hash_response)
 
         return cls(

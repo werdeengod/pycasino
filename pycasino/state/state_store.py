@@ -1,6 +1,6 @@
 from typing import TypeVar, Generic
 
-from pycasino.hash import HashResponse
+from pycasino.hash import HashDTO
 from .state import State
 
 T = TypeVar('T')
@@ -13,10 +13,9 @@ class StateStore(Generic[T]):
         self.hash_string = hash_string
 
     @classmethod
-    def create(cls, hash_response: 'HashResponse') -> None:
+    def create(cls, hash_response: 'HashDTO') -> None:
         cls._STATES[hash_response.hash_string] = State(
-            byte_string=hash_response.byte_string,
-            hash_string=hash_response.hash_string
+            **hash_response.__dict__
         )
 
     @property

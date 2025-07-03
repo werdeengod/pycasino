@@ -1,5 +1,4 @@
 from typing import Optional, TypeVar, Generic, TYPE_CHECKING, Union
-from pycasino.hash import Hash
 
 if TYPE_CHECKING:
     from pycasino.game.abc import AbstractGame
@@ -17,13 +16,16 @@ class State(Generic[T]):
             self,
             hash_string: str,
             byte_string: bytes,
+            format_code: str,
             status: bool = False,
             game: Optional[Union[T, 'AbstractGame']] = None
     ):
         self.game = game
+        self.status = status
+
         self._byte_string = byte_string
         self._hash_string = hash_string
-        self.status = status
+        self._format_code = format_code
 
     @property
     def hash(self) -> str:
@@ -34,7 +36,7 @@ class State(Generic[T]):
         if self.status is True:
             raise GameIsNotFinished
 
-        return self._byte_string.decode(Hash.FORMAT_CODE)
+        return self._byte_string.decode(self._format_code)
 
     def load_game(self, game: Union[T, 'AbstractGame']) -> None:
         if not self.game:

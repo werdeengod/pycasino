@@ -1,50 +1,66 @@
 from dataclasses import dataclass
-from enum import StrEnum
+from abc import ABC, abstractmethod
 import uuid
 import hashlib
 
 
-class HashAlgorythmEnum(StrEnum):
-    MD5 = 'md5'
-    SHA256 = 'sha256'
-    SHA1 = 'sha1'
-
-
 @dataclass
-class HashResponse:
+class HashDTO:
     hash_string: str
     byte_string: bytes
+    format_code: str
 
 
-class Hash:
-    FORMAT_CODE: str = 'UTF-8'
-
-    def __init__(self, data: list[str], *, algorythm: 'HashAlgorythmEnum'):
+class HashGeneratorABC(ABC):
+    def __init__(self, data: list[str]):
         self.data = data
-        self.algorythm = algorythm
+        self._format_code = 'UTF-8'
 
-    def create(self) -> 'HashResponse':
-        salt = uuid.uuid4().hex.encode(self.FORMAT_CODE)
+    @property
+    def format_code(self) -> str:
+        return self._format_code
 
-        byte_string = ','.join(self.data).encode(self.FORMAT_CODE) + '_'.encode(self.FORMAT_CODE) + salt
-        hash_string = getattr(self, f'_{self.algorythm.value}')(byte_string)
+    def get_byte_string(self) -> bytes:
+        salt = uuid.uuid4().hex.encode(self.format_code)
+        byte_string = ','.join(self.data).encode(self.format_code) + '_'.encode(self.format_code) + salt
+        return byte_string
 
-        return HashResponse(
+    @abstractmethod
+    def create(self) -> 'HashDTO':
+        pass
+
+
+class HashMD5Generator(HashGeneratorABC):
+    def create(self) -> 'HashDTO':
+        byte_string = self.get_byte_string()
+        hash_string = hashlib.md5(byte_string).hexdigest()
+
+        return HashDTO(
             hash_string=hash_string,
-            byte_string=byte_string
+            byte_string=byte_string,
+            format_code=self.format_code
         )
 
-    @staticmethod
-    def _md5(byte_string: bytes) -> str:
-        md5_hash = hashlib.md5(byte_string)
-        return md5_hash.hexdigest()
 
-    @staticmethod
-    def _sha256(byte_string: bytes) -> str:
-        sha265 = hashlib.sha256(byte_string)
-        return sha265.hexdigest()
+class HashSHA256Generator(HashGeneratorABC):
+    def create(self) -> 'HashDTO':
+        byte_string = self.get_byte_string()
+        hash_string = hashlib.sha256(byte_string).hexdigest()
 
-    @staticmethod
-    def _sha1(byte_string: bytes) -> str:
-        sha265 = hashlib.sha1(byte_string)
-        return sha265.hexdigest()
+        return HashDTO(
+            hash_string=hash_string,
+            byte_string=byte_string,
+            format_code=self.format_code
+        )
+
+
+class HashSHA1Generator(HashGeneratorABC):
+    def create(self) -> 'HashDTO':
+        byte_string = self.get_byte_string()
+        hash_string = hashlib.sha1(byte_string).hexdigest()
+
+        return HashDTO(
+            hash_string=hash_string,
+            byte_string=byte_string,
+            format_code=self.format_code
+        )
