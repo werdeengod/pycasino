@@ -1,5 +1,5 @@
 from typing import Optional, TypeVar, Generic, TYPE_CHECKING, Union
-from .hash import Hash
+from pycasino.hash import Hash
 
 if TYPE_CHECKING:
     from pycasino.game.abc import AbstractGame

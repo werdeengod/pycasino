@@ -2,7 +2,8 @@ from typing import Optional
 
 from pycasino.game.abc import AbstractGame
 from pycasino.game.types import ResultGame, TypeResultEnum
-from pycasino.core import StateStore, Hash, HashAlgorythmEnum
+from pycasino.hash import Hash, HashAlgorythmEnum
+from pycasino.state import StateStore
 
 from .cards import Deck, Hand
 from .exceptions import BlackjackError

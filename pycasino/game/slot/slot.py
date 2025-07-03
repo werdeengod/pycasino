@@ -1,8 +1,9 @@
 from typing import TYPE_CHECKING, Optional
 from itertools import chain
 
+from pycasino.hash import Hash, HashAlgorythmEnum
+from pycasino.state import StateStore
 from pycasino.game.abc import AbstractGame
-from pycasino.core import Hash, StateStore, HashAlgorythmEnum
 from pycasino.game.types import ResultGame, TypeResultEnum
 
 from .matrix import SlotGenerator, SlotLayoutABC

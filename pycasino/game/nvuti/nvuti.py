@@ -1,17 +1,12 @@
-from typing import Optional, Any
+from typing import Optional
 from random import randint
-from enum import IntEnum
 
-from pycasino.core import Hash, StateStore, HashAlgorythmEnum
+from pycasino.hash import Hash, HashAlgorythmEnum
+from pycasino.state import StateStore
 from pycasino.game.abc import AbstractGame
-from pycasino.game.types import ResultGame, TypeResultEnum
+from pycasino.game.types import ResultGame, TypeResultEnum, NvutiTypeNumberEnum
 
 from .exceptions import NvutiPercentError, NvutiInitializeError
-
-
-class NvutiTypeNumberEnum(IntEnum):
-    LOW = 1
-    HIGH = 2
 
 
 class Nvuti(AbstractGame):

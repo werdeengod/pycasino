@@ -1,6 +1,6 @@
 from typing import TypeVar, Generic
 
-from .hash import HashResponse
+from pycasino.hash import HashResponse
 from .state import State
 
 T = TypeVar('T')

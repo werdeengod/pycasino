@@ -1,1 +1,1 @@
-from .slot import ClassicSlot
+from .slot import Slot

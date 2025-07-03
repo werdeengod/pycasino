@@ -1,3 +1,3 @@
 from .blackjack import Blackjack
-from .slot import ClassicSlot
+from .slot import Slot
 from .nvuti import Nvuti

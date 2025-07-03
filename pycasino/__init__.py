@@ -1,1 +1,1 @@
-from pycasino.game import Blackjack, ClassicSlot, Nvuti
+from pycasino.game import Blackjack, Slot, Nvuti
