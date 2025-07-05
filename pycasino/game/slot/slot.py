@@ -72,13 +72,14 @@ class Slot(AbstractGame):
         # Подсчет символов бонуса, если такие есть
         counter = 0
 
-        columns = self.matrix.layout.COLUMNS
-        for column in range(columns):
-            for symbol in self.matrix.fields[column]:
+        rows = self.matrix.layout.ROWS
+
+        for row in range(rows):
+            for symbol in self.matrix.fields[row]:
                 if symbol.bonus is True:
                     counter += 1
 
-        if counter == columns:
+        if counter == 3:
             return True
 
         return False
