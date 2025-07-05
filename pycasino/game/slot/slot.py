@@ -70,11 +70,18 @@ class Slot(AbstractGame):
 
     def _check_bonus_symbol(self) -> bool:
         # Подсчет символов бонуса, если такие есть
-        bonus = sum(
-            symbol for symbol in chain.from_iterable(self.matrix.fields)
-            if symbol.bonus
-        )
-        return bonus == 3
+        counter = 0
+
+        columns = self.matrix.layout.COLUMNS
+        for column in range(columns):
+            for symbol in self.matrix.fields[column]:
+                if symbol.bonus is True:
+                    counter += 1
+
+        if counter == columns:
+            return True
+
+        return False
 
     def _calculate_pay_lines(self) -> list['Symbol']:
         pay_lines = self.matrix.layout.pay_lines()
